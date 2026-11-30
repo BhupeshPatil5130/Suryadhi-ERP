@@ -64,7 +64,7 @@ export class AcademicsController {
 
   async enterMarks(req: Request, res: Response) {
     try {
-      const userId = (req as any).user.id;
+      const userId = req.user!.userId;
       const validatedData = marksEntrySchema.parse(req.body);
       const result = await academicsService.enterMarks(userId, validatedData);
       res.status(200).json({ success: true, data: result });

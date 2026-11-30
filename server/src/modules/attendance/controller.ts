@@ -10,8 +10,8 @@ import {
 export class AttendanceController {
   async markStudentAttendance(req: Request, res: Response) {
     try {
-      const schoolId = (req as any).user.schoolId;
-      const userId = (req as any).user.id;
+      const schoolId = req.user!.schoolId!;
+      const userId = req.user!.userId;
       
       const validatedData = markStudentAttendanceSchema.parse(req.body);
       const result = await attendanceService.markStudentAttendance(schoolId, userId, validatedData);
@@ -24,8 +24,8 @@ export class AttendanceController {
 
   async markBulkStudentAttendance(req: Request, res: Response) {
     try {
-      const schoolId = (req as any).user.schoolId;
-      const userId = (req as any).user.id;
+      const schoolId = req.user!.schoolId!;
+      const userId = req.user!.userId;
       
       const validatedData = bulkStudentAttendanceSchema.parse(req.body);
       const result = await attendanceService.markBulkStudentAttendance(schoolId, userId, validatedData);
