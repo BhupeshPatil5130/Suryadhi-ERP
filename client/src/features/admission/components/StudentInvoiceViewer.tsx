@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Printer, Download, ArrowLeft, Receipt, PlusCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { numberToWords } from '@/features/admission/components/ReceiptDetailsViewer';
-import suryadhiLogo from '@/assets/logos/suryadhi-main.png';
+import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 import api from '@/api/client';
 import { downloadAsCSV } from '@/lib/export';
 import { showToast } from '@/lib/toast';
@@ -255,11 +255,11 @@ export default function StudentInvoiceViewer({
           {/* Header Row: Logo (Left) | INVOICE (Center) | Franchise Box (Right) */}
           <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
             {/* Logo */}
-            <div className="w-[180px] shrink-0">
+            <div className="w-[200px] shrink-0">
               <img
                 src={suryadhiLogo}
-                alt="Suryadhi Learning"
-                className="h-12 object-contain"
+                alt="Suryadhi Learning Private Limited"
+                className="h-14 w-auto object-contain"
               />
             </div>
 
@@ -270,14 +270,19 @@ export default function StudentInvoiceViewer({
               </h1>
             </div>
 
-            {/* Franchise Box */}
-            <div className="border border-slate-800 p-2.5 text-xs w-full sm:w-[260px] leading-tight">
-              <div className="font-bold text-slate-900">{data.franchiseeName}</div>
-              <div className="text-[11px] text-slate-700 mt-1">{data.franchiseeAddress}</div>
+            {/* Company Details Box */}
+            <div className="border border-slate-800 p-2.5 text-xs w-full sm:w-[275px] leading-snug">
+              <div className="font-bold text-slate-900">Suryadhi Learning Private Limited</div>
               <div className="text-[11px] text-slate-700 mt-1">
-                <strong>Tel No :</strong> {data.franchiseePhone}
+                51, Keshar Nagar, Nakane Road,<br />
+                Deopur, Dhule, Maharashtra – 424002
               </div>
-              <div className="text-[11px] text-slate-700">:</div>
+              <div className="text-[11px] text-slate-700 mt-1">
+                <strong>Email:</strong> Info@suryadhi-learning.com
+              </div>
+              <div className="text-[11px] text-slate-700 mt-0.5">
+                <strong>Mobile:</strong> 7507791135, 02562 275135
+              </div>
             </div>
           </div>
 

@@ -10,11 +10,12 @@
 // ─── Logo asset imports ───────────────────────────────────────────────────────
 // Main Brand Logo — Suryadhi Learning Private Limited
 import suryadhiMainLogo from '@/assets/logos/suryadhi-main.png';
-// Sub-Brand 1 — Unix Global Pre School
-import unixGlobalPreschoolLogo from '@/assets/logos/unix-global-preschool.png';
-// Sub-Brand 2 — Utopia World Pre School
+import suryadhiLearningLogo from '@/assets/logos/suryadhi-learning.png';
+// Sub-Brand 1 — Sunoya Kids (SUNOIAKIDS PRE-SCHOOL logo)
+import unixGlobalPreschoolLogo from '@/assets/logos/unix-global-preschool.jpg';
+// Sub-Brand 2 — Sunoya Preschool / Sunoya World School
 import utopiaWorldPreschoolLogo from '@/assets/logos/utopia-world-preschool.png';
-// Sub-Brand 3 — Utopia Global School
+// Sub-Brand 3 — Sunoya School
 import utopiaGlobalSchoolLogo from '@/assets/logos/utopia-global-school.png';
 
 // ─── Brand Config ─────────────────────────────────────────────────────────────
@@ -55,46 +56,49 @@ export const BRAND = {
 
   // ─── Main Logo ──────────────────────────────────────────────────────────────
   /** Main circular/icon brand mark */
-  iconSrc: suryadhiMainLogo,
+  iconSrc: suryadhiLearningLogo,
 
   /** Main full brand logo: SURYADHI LEARNING PRIVATE LIMITED */
-  logoSrc: suryadhiMainLogo,
+  logoSrc: suryadhiLearningLogo,
+
+  /** Publications / Meditate Innovate Educate mark */
+  publicationsLogoSrc: suryadhiMainLogo,
 
   /** Tagline wordmark */
   taglineLogoSrc: suryadhiMainLogo,
 
   /** SEMS badge logo */
-  semsBadgeSrc: suryadhiMainLogo,
+  semsBadgeSrc: suryadhiLearningLogo,
 
-  // ─── 3 Sub-Brands ───────────────────────────────────────────────────────────
+  // ─── 3 Sub-Brands + Mother Company ──────────────────────────────────────────
   subBrands: [
     {
       id: 'UNIX',
-      name: 'Unix Global Pre School',
-      shortName: 'Unix Global',
-      fullName: 'Unix Global Pre School',
+      name: 'Sunoya Kids',
+      shortName: 'Sunoya Kids',
+      fullName: 'Sunoya Kids Pre-School',
       desc: 'Pre-School & Early Childhood Center',
-      code: 'UGPS',
+      code: 'SNK',
       color: 'blue',
       logoSrc: unixGlobalPreschoolLogo,
     },
     {
       id: 'UTOPIA_WORLD',
-      name: 'Utopia World Pre School',
-      shortName: 'Utopia World',
-      fullName: 'Utopia World Pre School',
+      name: 'Sunoya Preschool / Sunoya World School',
+      shortName: 'Sunoya World',
+      fullName: 'Sunoya Preschool / Sunoya World School',
       desc: 'World Pre-School & Day Care Network',
-      code: 'UWPS',
+      code: 'SWS',
       color: 'teal',
       logoSrc: utopiaWorldPreschoolLogo,
     },
     {
       id: 'UTOPIA_GLOBAL',
-      name: 'Utopia Global School',
-      shortName: 'Utopia Global',
-      fullName: 'Utopia Global School',
+      name: 'Sunoya School',
+      shortName: 'Sunoya School',
+      fullName: 'Sunoya School',
       desc: 'K-12 & Global Foundation School',
-      code: 'UGS',
+      code: 'SNS',
       color: 'indigo',
       logoSrc: utopiaGlobalSchoolLogo,
     },
@@ -103,25 +107,32 @@ export const BRAND = {
   // ─── Applications / Sub-Brand Portals ──────────────────────────────────────
   portals: [
     {
-      name: 'Unix Global Pre School',
-      fullName: 'Unix Global Pre School',
+      name: 'Sunoya Kids',
+      fullName: 'Sunoya Kids Pre-School',
       desc: 'Pre-School Franchise & Fee Management',
       color: 'blue',
       logoSrc: unixGlobalPreschoolLogo,
     },
     {
-      name: 'Utopia World Pre School',
-      fullName: 'Utopia World Pre School',
+      name: 'Sunoya Preschool / Sunoya World School',
+      fullName: 'Sunoya Preschool / Sunoya World School',
       desc: 'World Pre-School Network & Admissions',
       color: 'teal',
       logoSrc: utopiaWorldPreschoolLogo,
     },
     {
-      name: 'Utopia Global School',
-      fullName: 'Utopia Global School',
+      name: 'Sunoya School',
+      fullName: 'Sunoya School',
       desc: 'K-12 Foundation & Master Operations',
       color: 'indigo',
       logoSrc: utopiaGlobalSchoolLogo,
+    },
+    {
+      name: 'Suryadhi Learning Pvt. Ltd.',
+      fullName: 'Suryadhi Learning Pvt. Ltd. (Mother Company & Publications)',
+      desc: 'Mother Company, Publications & Master Operations',
+      color: 'amber',
+      logoSrc: suryadhiLearningLogo,
     },
   ],
 
@@ -129,31 +140,31 @@ export const BRAND = {
   verticals: [
     {
       id: 'UNIX',
-      name: 'Unix Global Pre School',
-      short: 'Unix Global',
+      name: 'Sunoya Kids',
+      short: 'Sunoya Kids',
       type: 'Franchise Pre-School',
       logoSrc: unixGlobalPreschoolLogo,
     },
     {
       id: 'UTOPIA_WORLD',
-      name: 'Utopia World Pre School',
-      short: 'Utopia World',
+      name: 'Sunoya Preschool / Sunoya World School',
+      short: 'Sunoya World',
       type: 'Premium Pre-School Chain',
       logoSrc: utopiaWorldPreschoolLogo,
     },
     {
       id: 'UTOPIA_GLOBAL',
-      name: 'Utopia Global School',
-      short: 'Utopia School',
+      name: 'Sunoya School',
+      short: 'Sunoya School',
       type: 'K-12 School Chain',
       logoSrc: utopiaGlobalSchoolLogo,
     },
     {
       id: 'SEMS',
-      name: 'Suryadhi Education Management System',
-      short: 'SEMS',
-      type: 'Master Franchise ERP',
-      logoSrc: suryadhiMainLogo,
+      name: 'Suryadhi Learning Pvt. Ltd.',
+      short: 'Suryadhi Learning',
+      type: 'Mother Company & Publications',
+      logoSrc: suryadhiLearningLogo,
     },
   ],
 

@@ -251,6 +251,83 @@ export class OperationsService {
     });
   }
 
+  async verifyPurchaseOrderPayment(
+    id: string,
+    schoolId: string,
+    payload: { verifiedBy?: string; remarks?: string }
+  ) {
+    const order = await prisma.purchaseOrder.findFirst({ where: { id, schoolId } });
+    if (!order) {
+      throw new Error('Purchase order not found');
+    }
+    const existingItems =
+      typeof order.items === 'string' ? JSON.parse(order.items) : ((order.items as Record<string, any>) || {});
+
+    const updatedItems = {
+      ...existingItems,
+      paymentVerified: true,
+      paymentVerifiedAt: new Date().toISOString(),
+      paymentVerifiedBy: payload.verifiedBy || 'Suryadhi Learning Pvt. Ltd. (Accounts)',
+      paymentVerificationRemarks: payload.remarks || 'Payment receipt verified by Mother Company',
+    };
+
+    return prisma.purchaseOrder.update({
+      where: { id },
+      data: {
+        status: OrderStatus.APPROVED,
+        items: updatedItems,
+      },
+    });
+  }
+
+  async dispatchPurchaseOrder(
+    id: string,
+    schoolId: string,
+    payload: {
+      transporter: string;
+      trackingNumber: string;
+      estimatedDeliveryDate: string;
+      noOfBoxes?: number;
+      remarks?: string;
+      status?: string;
+    }
+  ) {
+    const order = await prisma.purchaseOrder.findFirst({ where: { id, schoolId } });
+    if (!order) {
+      throw new Error('Purchase order not found');
+    }
+    const existingItems =
+      typeof order.items === 'string' ? JSON.parse(order.items) : ((order.items as Record<string, any>) || {});
+
+    if (!existingItems.paymentVerified) {
+      throw new Error(
+        'Cannot dispatch order: Payment receipt must be verified by Mother Company (Suryadhi Learning Pvt. Ltd.) first.'
+      );
+    }
+
+    const nextStatus =
+      payload.status?.toUpperCase() === 'DELIVERED' ? OrderStatus.DELIVERED : OrderStatus.DISPATCHED;
+
+    const updatedItems = {
+      ...existingItems,
+      transporter: payload.transporter,
+      trackingNumber: payload.trackingNumber,
+      estimatedDeliveryDate: payload.estimatedDeliveryDate,
+      noOfBoxes: payload.noOfBoxes ?? existingItems.noOfBoxes ?? 1,
+      dispatchRemarks: payload.remarks || existingItems.dispatchRemarks || '',
+      dispatchedAt: existingItems.dispatchedAt || new Date().toISOString(),
+    };
+
+    return prisma.purchaseOrder.update({
+      where: { id },
+      data: {
+        status: nextStatus,
+        items: updatedItems,
+        ...(nextStatus === OrderStatus.DELIVERED ? { deliveredAt: new Date() } : {}),
+      },
+    });
+  }
+
   async deletePurchaseOrder(id: string, schoolId: string) {
     const order = await prisma.purchaseOrder.findFirst({
       where: { id, schoolId },

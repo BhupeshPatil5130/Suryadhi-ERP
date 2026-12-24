@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Menu, CheckCircle, Banknote, ArrowRight } from 'lucide-react';
 import { showToast } from '@/lib/toast';
 import { useUIStore } from '@/store';
+import { computeFeeBreakup, dateToAdmissionMonthLabel } from '@/features/fees/pages/FeeCalculatorPage';
 
 export default function ConvertToAdmissionPage() {
   const navigate = useNavigate();
@@ -189,18 +190,28 @@ export default function ConvertToAdmissionPage() {
   }, [programs, form.programId]);
 
   const applicableFee = useMemo(() => {
-    const prog = selectedProgramName.toLowerCase();
-    if (prog.includes('play')) {
-      return { term1: 20350, term2: 7500, total: 27850, program: selectedProgramName };
-    }
-    if (prog.includes('junior') || prog.includes('jr')) {
-      return { term1: 26000, term2: 9500, total: 35500, program: selectedProgramName };
-    }
-    if (prog.includes('senior') || prog.includes('sr')) {
-      return { term1: 28000, term2: 10500, total: 38500, program: selectedProgramName };
-    }
-    return { term1: 22500, term2: 8500, total: 31000, program: selectedProgramName };
-  }, [selectedProgramName]);
+    const admMonthLabel = dateToAdmissionMonthLabel(form.admissionDate);
+    const breakup = computeFeeBreakup(selectedProgramName || 'Play Group', admMonthLabel, 'none');
+    const rawDate = form.admissionDate ? new Date(form.admissionDate) : new Date();
+    const systemAdmDate = Number.isNaN(rawDate.getTime())
+      ? new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]
+      : `${rawDate.getFullYear()}-${String(rawDate.getMonth() + 1).padStart(2, '0')}-01`;
+    return {
+      term1: breakup.totalT1,
+      term2: breakup.totalT2,
+      total: breakup.totalAmountNumber,
+      program: selectedProgramName,
+      admMonthLabel,
+      systemAdmDate,
+      items: {
+        registration: breakup.regTotal,
+        uniforms: breakup.uniformsTotal,
+        tuition: breakup.tuitTotal,
+        termFee: breakup.termTotal,
+        homeBuddyApp: breakup.homeSunnyTotal,
+      },
+    };
+  }, [selectedProgramName, form.admissionDate]);
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
@@ -552,17 +563,37 @@ export default function ConvertToAdmissionPage() {
                 <strong className="text-slate-900">{form.studentFirstName} {form.studentLastName}</strong>
               </div>
               <div className="flex justify-between text-xs">
-                <span className="text-slate-500">Program:</span>
-                <strong className="text-slate-900">{applicableFee.program}</strong>
+                <span className="text-slate-500">Program / Month:</span>
+                <strong className="text-slate-900">{applicableFee.program} ({applicableFee.admMonthLabel})</strong>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-slate-500">System Admission Date (Royalty 1st):</span>
+                <strong className="font-mono text-slate-900">{applicableFee.systemAdmDate}</strong>
               </div>
               <div className="border-t border-slate-200 pt-2 space-y-1.5 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Installment 1 (Term 1):</span>
-                  <span className="font-mono font-medium">₹{applicableFee.term1.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                  <span className="text-slate-600">Registration Fee:</span>
+                  <span className="font-mono font-medium">₹{applicableFee.items.registration.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-600">Installment 2 (Term 2):</span>
-                  <span className="font-mono font-medium">₹{applicableFee.term2.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                  <span className="text-slate-600">Uniform Fee:</span>
+                  <span className="font-mono font-medium">₹{applicableFee.items.uniforms.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Tuition Fee (Quarter Rule):</span>
+                  <span className="font-mono font-medium">₹{applicableFee.items.tuition.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">Term Fee:</span>
+                  <span className="font-mono font-medium">₹{applicableFee.items.termFee.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-600">HomeBuddy App Fee:</span>
+                  <span className="font-mono font-medium">₹{applicableFee.items.homeBuddyApp.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                </div>
+                <div className="flex justify-between pt-1 border-t border-slate-200/70 text-[11px] text-slate-500">
+                  <span>Installment 1 / Installment 2:</span>
+                  <span className="font-mono">₹{applicableFee.term1.toLocaleString('en-IN')} / ₹{applicableFee.term2.toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between pt-1.5 border-t border-slate-200 font-bold text-sm text-emerald-700">
                   <span>Total Applicable Admission Fee:</span>
@@ -619,7 +650,22 @@ export default function ConvertToAdmissionPage() {
               )}
               <div className="flex justify-between">
                 <span className="text-slate-600">Program:</span>
-                <strong className="text-slate-900">{applicableFee.program}</strong>
+                <strong className="text-slate-900">{applicableFee.program} ({applicableFee.admMonthLabel})</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-600">System Admission Date (Royalty 1st):</span>
+                <strong className="font-mono text-slate-900">{applicableFee.systemAdmDate}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-600">Sunny App Sync:</span>
+                <strong className="text-emerald-700">Synced Automatically</strong>
+              </div>
+              <div className="border-t border-emerald-200 pt-1.5 space-y-1 text-[11px]">
+                <div className="flex justify-between"><span>Registration Fee:</span><span className="font-mono">₹{applicableFee.items.registration.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between"><span>Uniform Fee:</span><span className="font-mono">₹{applicableFee.items.uniforms.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between"><span>Tuition Fee:</span><span className="font-mono">₹{applicableFee.items.tuition.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between"><span>Term Fee:</span><span className="font-mono">₹{applicableFee.items.termFee.toLocaleString('en-IN')}</span></div>
+                <div className="flex justify-between"><span>HomeBuddy App Fee:</span><span className="font-mono">₹{applicableFee.items.homeBuddyApp.toLocaleString('en-IN')}</span></div>
               </div>
               <div className="flex justify-between pt-1.5 border-t border-emerald-200 font-bold text-emerald-800">
                 <span>Approved Fee Card Total:</span>

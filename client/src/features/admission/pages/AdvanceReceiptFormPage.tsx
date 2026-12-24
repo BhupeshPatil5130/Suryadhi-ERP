@@ -12,6 +12,7 @@ import ReceiptDetailsViewer, {
   formatInvoiceNumber,
   getFeeBreakdown as getViewerFeeBreakdown,
 } from '@/features/admission/components/ReceiptDetailsViewer';
+import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 
 interface AdmissionData {
   studentName: string;
@@ -577,16 +578,15 @@ function _unusedPrint(r: ReceiptRow, data: AdmissionData) {
 <body>
   <div class="voucher-box">
     <div class="header-row">
-      <div class="sk-logo-box">
-        <div class="sk-title">S<span>K</span></div>
-        <div class="sk-brand">Sunoia Kids</div>
-        <div class="sk-sub">Pre-School</div>
+      <div class="sk-logo-box" style="border:none;padding:4px 0;text-align:left;width:210px;">
+        <img src="${suryadhiLogo}" alt="Suryadhi Learning Private Limited" style="height:56px;width:auto;object-fit:contain;" />
       </div>
       <div class="receipt-title">RECEIPT</div>
       <div class="franchise-box">
-        <div class="franchise-name">${data.franchiseeContactPerson || 'Rahul Khandale'}</div>
-        <div>${data.franchiseeAddress || 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District'}</div>
-        <div style="margin-top: 4px;"><strong>Tel No:</strong> ${data.franchiseePhone || '9823990362'}</div>
+        <div class="franchise-name">Suryadhi Learning Private Limited</div>
+        <div>51, Keshar Nagar, Nakane Road,<br/>Deopur, Dhule, Maharashtra – 424002</div>
+        <div style="margin-top: 4px;"><strong>Email:</strong> Info@suryadhi-learning.com</div>
+        <div style="margin-top: 2px;"><strong>Mobile:</strong> 7507791135, 02562 275135</div>
       </div>
     </div>
 

@@ -111,7 +111,14 @@ function monthStringToDate(monthStr: string): string {
   return `${yyyy}-${mm}-01T00:00:00.000Z`;
 }
 
-function computeFeeBreakup(
+export function dateToAdmissionMonthLabel(dateStr?: string): string {
+  const d = dateStr ? new Date(dateStr) : new Date();
+  if (Number.isNaN(d.getTime())) return 'Apr 2026';
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+export function computeFeeBreakup(
   progName: string,
   admMonth: string,
   discType: string
@@ -126,43 +133,49 @@ function computeFeeBreakup(
   const isJuniorOrSenior = normProg.includes('junior') || normProg.includes('jr') || normProg.includes('senior') || normProg.includes('sr');
 
   // Academic Year: April 2026 to March 2027
-  // Term 1: April to September
-  // Term 2: October to March
-  const isTerm2Month = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'].some((m) => admMonth.startsWith(m));
+  // Term 1: April to September (6 months)
+  // Term 2: October to March (6 months)
+  const monthPrefix = admMonth.slice(0, 3);
+  const isQ1 = ['Apr', 'May', 'Jun', 'Jul'].includes(monthPrefix);
+  const isAugSep = ['Aug', 'Sep'].includes(monthPrefix);
+  const isQ2OctDec = ['Oct', 'Nov', 'Dec'].includes(monthPrefix);
+  const isQ3JanMar = ['Jan', 'Feb', 'Mar'].includes(monthPrefix);
 
-  // 1. Registration Fee: Full at admission (Term 1)
+  // 1. Registration Fee: Fixed (never prorated)
   const regT1 = config.registration;
   const regT2 = 0;
   const regTotal = regT1 + regT2;
 
   // 2. Term Fee:
-  // Breakup 1 & 2 (Admitted Apr-Sep): 1 & 2 Term (Term 1 = 50%, Term 2 = 50%)
-  // Breakup 3 & 4 (Admitted Oct-Mar): 2 Term only (Term 1 = 0, Term 2 = 50%)
-  const termT1 = isTerm2Month ? 0 : config.termFee / 2;
+  // Q1 (Apr-Jul) & Aug-Sep: Both Term 1 & Term 2
+  // Q2 (Oct-Dec) & Q3 (Jan-Mar): Deduct Term 1 Fee, charge Term 2 only
+  const termT1 = isQ2OctDec || isQ3JanMar ? 0 : config.termFee / 2;
   const termT2 = config.termFee / 2;
   const termTotal = termT1 + termT2;
 
-  // 3. Tuition Fee:
-  // Annual tuition divided over 12 months
+  // 3. Tuition Fee (Quarterly / Period Logic):
   const monthlyTuition = config.annualTuition / 12;
   let tuitT1 = 0;
   let tuitT2 = 0;
 
-  if (isTerm2Month) {
-    // Breakup 3: Oct 2026 to Mar 2027 (Term 1 = 0, Term 2 = Oct 26 to Mar 27, 6 months)
-    // Breakup 4: Jan 2027 to Mar 2027 (Term 1 = 0, Term 2 = Jan 27 to Mar 27, 3 months)
+  if (isQ1) {
+    // Quarter 1 (Apr, May, Jun, Jul): Full annual tuition
+    tuitT1 = config.annualTuition / 2;
+    tuitT2 = config.annualTuition / 2;
+  } else if (isAugSep) {
+    // Aug - Sep: Deduct Apr-Jul (4 months); charge remaining 8 months (2 in T1 + 6 in T2)
+    tuitT1 = Math.round(monthlyTuition * 2 * 100) / 100;
+    tuitT2 = config.annualTuition / 2;
+  } else if (isQ2OctDec) {
+    // Quarter 2 (Oct - Dec): Deduct Term 1 & first 6 months tuition; charge remaining 6 months (T2)
     tuitT1 = 0;
-    const term2Months = ['Oct 2026', 'Nov 2026', 'Dec 2026', 'Jan 2027', 'Feb 2027', 'Mar 2027'];
-    const idx = term2Months.findIndex((m) => admMonth.startsWith(m.slice(0, 3)));
-    const remainingT2 = idx === -1 ? 6 : Math.max(1, 6 - idx);
-    tuitT2 = Math.round(monthlyTuition * remainingT2 * 100) / 100;
+    tuitT2 = config.annualTuition / 2;
+  } else if (isQ3JanMar) {
+    // Quarter 3 (Jan - Mar): Charge 3 months of tuition (Jan, Feb, Mar)
+    tuitT1 = 0;
+    tuitT2 = Math.round(monthlyTuition * 3 * 100) / 100;
   } else {
-    // Breakup 1: Apr 2026 to Mar 2027 (Term 1 = 6 months, Term 2 = 6 months)
-    // Breakup 2: Aug 2026 to Mar 2027 (Term 1 = Aug 26 to Sep 26 [2 months], Term 2 = Oct 26 to Mar 27 [6 months])
-    const term1Months = ['Apr 2026', 'May 2026', 'Jun 2026', 'Jul 2026', 'Aug 2026', 'Sep 2026'];
-    const idx = term1Months.findIndex((m) => admMonth.startsWith(m.slice(0, 3)));
-    const remainingT1 = idx === -1 ? 6 : Math.max(1, 6 - idx);
-    tuitT1 = Math.round(monthlyTuition * remainingT1 * 100) / 100;
+    tuitT1 = config.annualTuition / 2;
     tuitT2 = config.annualTuition / 2;
   }
   const tuitTotal = tuitT1 + tuitT2;

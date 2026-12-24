@@ -111,17 +111,14 @@ export default function Header() {
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* SUNOIAKIDS Logo Badge (styled to match EuroKids reference box) */}
+        {/* SUNOIAKIDS Logo Badge */}
         <Link to="/dashboard" className="flex items-center shrink-0">
-          <div className="brand-badge-light bg-white px-2.5 py-1 rounded-[3px] shadow-sm flex items-center justify-center border border-white/20 select-none">
-            <div className="flex flex-col items-center leading-none">
-              <span className="font-black text-[15px] sm:text-[16px] tracking-tight leading-none text-[#1d4ed8]">
-                SŪNOIA<span className="text-[#ea580c]">KIDS</span>
-              </span>
-              <div className="w-full flex justify-start pl-0.5 mt-0.5">
-                <div className="h-[2px] w-5 bg-[#ea580c] rounded-full" />
-              </div>
-            </div>
+          <div className="bg-black px-2 py-0.5 rounded-[4px] shadow-sm flex items-center justify-center border border-white/15 select-none">
+            <img
+              src={BRAND.subBrands[0].logoSrc}
+              alt="SUNOIAKIDS Pre-School"
+              className="h-9 w-auto object-contain"
+            />
           </div>
         </Link>
 

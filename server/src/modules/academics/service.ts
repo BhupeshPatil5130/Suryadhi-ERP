@@ -1,12 +1,10 @@
-import { PrismaClient } from '@prisma/client';
+import prisma from '../../config/database';
 import { 
   CreateSubjectInput, 
   CreateExamInput, 
   CreateAssessmentInput, 
   MarksEntryInput 
 } from './schema';
-
-const prisma = new PrismaClient();
 
 export class AcademicsService {
   async createSubject(schoolId: string, data: CreateSubjectInput) {

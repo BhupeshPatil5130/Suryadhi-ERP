@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import api from '@/api/client';
+import { BRAND } from '@/lib/brand';
 import { type ColumnDef } from '@tanstack/react-table';
 import PageHeader from '@/components/shared/PageHeader';
 import DataTable from '@/components/shared/DataTable';
@@ -26,6 +28,8 @@ interface OrderLineItem {
   id: string;
   itemName: string;
   category: string;
+  gender?: 'Boys' | 'Girls' | 'Unisex';
+  sizeNumber?: string;
   qty: number;
   unitPrice: number;
   total: number;
@@ -55,13 +59,12 @@ interface PurchaseOrder {
 }
 
 const ORDER_TYPES = [
-  'Welcome Kit (WK) Order',
-  'Admission Form Order',
-  'Uniform & Bag Batch PO',
-  'Winter Wear PO',
-  'Student T-Shirts PO',
-  'Classroom & Sports Equipment PO',
-  'Books & Stationery Material PO',
+  'Welcome Kit',
+  'Admission Form',
+  'Uniforms',
+  'Outdoor Toys / Equipment',
+  'Indoor Equipment',
+  'Books & Student Accessories',
 ] as const;
 
 const PROGRAM_OPTIONS = [
@@ -73,33 +76,30 @@ const PROGRAM_OPTIONS = [
 ];
 
 const DEFAULT_LINE_ITEMS: Record<string, OrderLineItem[]> = {
-  'Welcome Kit (WK) Order': [
-    { id: '1', itemName: 'Student Welcome Kit Box (Student Bag, Stationery, Badges)', category: 'Kit', qty: 25, unitPrice: 2200, total: 55000 },
-    { id: '2', itemName: 'Student Academic Diary & ID Card Lanyard Set', category: 'Kit', qty: 25, unitPrice: 300, total: 7500 },
+  'Welcome Kit': [
+    { id: '1', itemName: 'Sunoya Kids Welcome Kit Box (Diary, ID Card, Badges, Folder)', category: 'Welcome Kit', gender: 'Unisex', sizeNumber: 'Standard', qty: 25, unitPrice: 1650, total: 41250 },
   ],
-  'Admission Form Order': [
-    { id: '1', itemName: 'Official Student Enrollment & Admission Booklet (Pack of 50)', category: 'Form', qty: 2, unitPrice: 1500, total: 3000 },
-    { id: '2', itemName: 'Parent Welcome Brochure & Handbook Set', category: 'Form', qty: 50, unitPrice: 120, total: 6000 },
+  'Admission Form': [
+    { id: '1', itemName: 'Official Student Enrollment & Admission Booklet (Pack of 50)', category: 'Admission Form', gender: 'Unisex', sizeNumber: 'Pack-50', qty: 2, unitPrice: 1500, total: 3000 },
+    { id: '2', itemName: 'Parent Welcome Brochure & Prospectus Set', category: 'Admission Form', gender: 'Unisex', sizeNumber: 'Standard', qty: 50, unitPrice: 120, total: 6000 },
   ],
-  'Uniform & Bag Batch PO': [
-    { id: '1', itemName: 'Summer School Uniform Pair (Shirt + Trousers/Skirts)', category: 'Uniform', qty: 30, unitPrice: 1250, total: 37500 },
-    { id: '2', itemName: 'School Backpack & Water Bottle Set', category: 'Accessories', qty: 30, unitPrice: 750, total: 22500 },
+  'Uniforms': [
+    { id: '1', itemName: 'Boys Summer Uniform Set (Shirt + Shorts)', category: 'Uniforms', gender: 'Boys', sizeNumber: 'Size 22', qty: 15, unitPrice: 1150, total: 17250 },
+    { id: '2', itemName: 'Boys Summer Uniform Set (Shirt + Shorts)', category: 'Uniforms', gender: 'Boys', sizeNumber: 'Size 24', qty: 15, unitPrice: 1200, total: 18000 },
+    { id: '3', itemName: 'Girls Summer Uniform Set (Tunic / Skirt + Shirt)', category: 'Uniforms', gender: 'Girls', sizeNumber: 'Size 22', qty: 15, unitPrice: 1150, total: 17250 },
+    { id: '4', itemName: 'Girls Summer Uniform Set (Tunic / Skirt + Shirt)', category: 'Uniforms', gender: 'Girls', sizeNumber: 'Size 24', qty: 15, unitPrice: 1200, total: 18000 },
   ],
-  'Winter Wear PO': [
-    { id: '1', itemName: 'Branded Winter Fleece Jacket & Woolen Cap Set', category: 'Winter', qty: 25, unitPrice: 1400, total: 35000 },
-    { id: '2', itemName: 'Full Sleeve School Cardigan Sweater', category: 'Winter', qty: 25, unitPrice: 950, total: 23750 },
+  'Outdoor Toys / Equipment': [
+    { id: '1', itemName: 'Outdoor Junior Slide & Swing Play Station', category: 'Outdoor Toys / Equipment', gender: 'Unisex', sizeNumber: 'Std', qty: 2, unitPrice: 14500, total: 29000 },
+    { id: '2', itemName: 'Outdoor Tricycle & Balance Rider Set', category: 'Outdoor Toys / Equipment', gender: 'Unisex', sizeNumber: 'Std', qty: 4, unitPrice: 3200, total: 12800 },
   ],
-  'Student T-Shirts PO': [
-    { id: '1', itemName: 'Suryadhi Activity Polo T-Shirt (Cotton Blend)', category: 'Apparel', qty: 40, unitPrice: 450, total: 18000 },
-    { id: '2', itemName: 'Sports Day Color Team T-Shirt', category: 'Apparel', qty: 40, unitPrice: 350, total: 14000 },
+  'Indoor Equipment': [
+    { id: '1', itemName: 'Indoor Soft Gym Activity Play Mats (Pack of 6)', category: 'Indoor Equipment', gender: 'Unisex', sizeNumber: 'Pack-6', qty: 4, unitPrice: 4500, total: 18000 },
+    { id: '2', itemName: 'Montessori Sensory Wooden Learning Shelf & Kit', category: 'Indoor Equipment', gender: 'Unisex', sizeNumber: 'Std', qty: 3, unitPrice: 5500, total: 16500 },
   ],
-  'Classroom & Sports Equipment PO': [
-    { id: '1', itemName: 'Indoor Soft Gym Activity Play Mats (Pack of 6)', category: 'Equipment', qty: 4, unitPrice: 4500, total: 18000 },
-    { id: '2', itemName: 'Montessori Sensory Wooden Learning Toys Kit', category: 'Learning', qty: 3, unitPrice: 5500, total: 16500 },
-  ],
-  'Books & Stationery Material PO': [
-    { id: '1', itemName: 'Curriculum Phonics & Numbers Workbooks Set (Set of 6)', category: 'Books', qty: 30, unitPrice: 1100, total: 33000 },
-    { id: '2', itemName: 'Art, Craft & Sensory Paper Activity Material Pack', category: 'Stationery', qty: 15, unitPrice: 850, total: 12750 },
+  'Books & Student Accessories': [
+    { id: '1', itemName: 'Curriculum Phonics & Numbers Workbooks Set (Set of 6)', category: 'Books & Student Accessories', gender: 'Unisex', sizeNumber: 'Set-6', qty: 30, unitPrice: 1100, total: 33000 },
+    { id: '2', itemName: 'Student School Bag & Water Bottle Accessory Set', category: 'Books & Student Accessories', gender: 'Unisex', sizeNumber: 'Std', qty: 30, unitPrice: 750, total: 22500 },
   ],
 };
 
@@ -241,9 +241,9 @@ export default function PurchaseOrderPage() {
   const [viewPOModal, setViewPOModal] = useState<PurchaseOrder | null>(null);
   const [viewDepositModal, setViewDepositModal] = useState<PurchaseOrder | null>(null);
 
-  // Franchise Details
-  const franchiseCode = 'SNK - Dhule - Deopur';
-  const franchiseName = 'Suryadhi Preschool - Deopur Center';
+  // Franchise Details (Sunoya Kids Center Ordering -> Suryadhi Learning Pvt. Ltd. Billing)
+  const franchiseCode = 'Sunoya Kids — SNK - Dhule - Deopur';
+  const franchiseName = 'Sunoya Kids Pre-School (Deopur Center)';
   const franchiseAddress = 'Plot No. 14, Near Deopur Chowk, Dhule, Maharashtra - 424002';
 
   // Load orders from backend if available
@@ -301,17 +301,13 @@ export default function PurchaseOrderPage() {
   }, []);
 
   // Form State for Dedicated On-Page Generate PO
-  const [orderType, setOrderType] = useState<string>('Welcome Kit (WK) Order');
+  const [orderType, setOrderType] = useState<string>('Welcome Kit');
   const [program, setProgram] = useState<string>('Play Group');
-  const [supplier, setSupplier] = useState<string>('Suryadhi Central Supply HQ');
+  const [supplier, setSupplier] = useState<string>('Suryadhi Learning Pvt. Ltd.');
   const [orderDate, setOrderDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
-  const [transporter, setTransporter] = useState<string>('Blue Dart Logistics');
-  const [estimatedDeliveryDate, setEstimatedDeliveryDate] = useState<string>(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 7);
-    return d.toISOString().split('T')[0];
-  });
-  const [noOfBoxes, setNoOfBoxes] = useState<number>(6);
+  const [transporter] = useState<string>('Pending Mother Company Dispatch');
+  const [estimatedDeliveryDate] = useState<string>('Pending Payment Verification');
+  const [noOfBoxes] = useState<number>(0);
   const [remarks, setRemarks] = useState<string>('');
 
   // Deposit Receipt Form Section
@@ -322,7 +318,7 @@ export default function PurchaseOrderPage() {
   const [depositDate, setDepositDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
 
   // Dynamic Line Items
-  const [lineItems, setLineItems] = useState<OrderLineItem[]>(DEFAULT_LINE_ITEMS['Welcome Kit (WK) Order']);
+  const [lineItems, setLineItems] = useState<OrderLineItem[]>(DEFAULT_LINE_ITEMS['Welcome Kit']);
 
   // Auto-switch default line items when orderType changes
   const handleOrderTypeChange = (newType: string) => {
@@ -333,7 +329,11 @@ export default function PurchaseOrderPage() {
   };
 
   // Line item manipulation
-  const updateLineItem = (id: string, field: 'itemName' | 'category' | 'qty' | 'unitPrice', value: string | number) => {
+  const updateLineItem = (
+    id: string,
+    field: 'itemName' | 'category' | 'gender' | 'sizeNumber' | 'qty' | 'unitPrice',
+    value: string | number
+  ) => {
     setLineItems((prev) =>
       prev.map((item) => {
         if (item.id === id) {
@@ -907,35 +907,6 @@ export default function PurchaseOrderPage() {
                 />
               </div>
 
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Transporter / Logistics Partner
-                </label>
-                <select
-                  value={transporter}
-                  onChange={(e) => setTransporter(e.target.value)}
-                  className="w-full h-8 border border-slate-300 rounded px-2.5 bg-white text-xs font-medium focus:border-blue-600 focus:outline-none"
-                >
-                  <option value="Blue Dart Logistics">Blue Dart Logistics</option>
-                  <option value="DTDC Express Courier">DTDC Express Courier</option>
-                  <option value="TCI Freight Lines">TCI Freight Lines</option>
-                  <option value="VRL Logistics Cargo">VRL Logistics Cargo</option>
-                  <option value="Trackon Courier Service">Trackon Courier Service</option>
-                  <option value="Direct Center Pickup">Direct Center Pickup</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Estimated Delivery Date
-                </label>
-                <Input
-                  type="date"
-                  value={estimatedDeliveryDate}
-                  onChange={(e) => setEstimatedDeliveryDate(e.target.value)}
-                  className="h-8 text-xs"
-                />
-              </div>
             </div>
           </div>
 
@@ -963,10 +934,12 @@ export default function PurchaseOrderPage() {
                   <tr className="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
                     <th className="border border-slate-200 px-3 py-2 text-left w-12">#</th>
                     <th className="border border-slate-200 px-3 py-2 text-left">Item Description</th>
-                    <th className="border border-slate-200 px-3 py-2 text-left w-36">Category</th>
-                    <th className="border border-slate-200 px-3 py-2 text-right w-24">Quantity</th>
-                    <th className="border border-slate-200 px-3 py-2 text-right w-32">Unit Rate (₹)</th>
-                    <th className="border border-slate-200 px-3 py-2 text-right w-36">Total (₹)</th>
+                    <th className="border border-slate-200 px-3 py-2 text-left w-36">Order Head</th>
+                    <th className="border border-slate-200 px-3 py-2 text-left w-24">Boys/Girls</th>
+                    <th className="border border-slate-200 px-3 py-2 text-left w-24">Size / No.</th>
+                    <th className="border border-slate-200 px-3 py-2 text-right w-20">Qty</th>
+                    <th className="border border-slate-200 px-3 py-2 text-right w-28">Unit Cost (₹)</th>
+                    <th className="border border-slate-200 px-3 py-2 text-right w-32">Total (₹)</th>
                     <th className="border border-slate-200 px-3 py-2 text-center w-16">Remove</th>
                   </tr>
                 </thead>
@@ -987,6 +960,26 @@ export default function PurchaseOrderPage() {
                           type="text"
                           value={item.category}
                           onChange={(e) => updateLineItem(item.id, 'category', e.target.value)}
+                          className="w-full h-7 border border-slate-300 rounded px-2 bg-white text-xs focus:outline-none focus:border-blue-500"
+                        />
+                      </td>
+                      <td className="border border-slate-200 px-2 py-1">
+                        <select
+                          value={item.gender || 'Unisex'}
+                          onChange={(e) => updateLineItem(item.id, 'gender', e.target.value)}
+                          className="w-full h-7 border border-slate-300 rounded px-1.5 bg-white text-xs focus:outline-none focus:border-blue-500"
+                        >
+                          <option value="Unisex">Unisex</option>
+                          <option value="Boys">Boys</option>
+                          <option value="Girls">Girls</option>
+                        </select>
+                      </td>
+                      <td className="border border-slate-200 px-2 py-1">
+                        <input
+                          type="text"
+                          value={item.sizeNumber || ''}
+                          placeholder="e.g. 24 / Std"
+                          onChange={(e) => updateLineItem(item.id, 'sizeNumber', e.target.value)}
                           className="w-full h-7 border border-slate-300 rounded px-2 bg-white text-xs focus:outline-none focus:border-blue-500"
                         />
                       </td>
@@ -1026,7 +1019,7 @@ export default function PurchaseOrderPage() {
                 </tbody>
                 <tfoot>
                   <tr className="bg-slate-50 border-t border-slate-300 text-xs">
-                    <td colSpan={5} className="border border-slate-200 px-3 py-2 font-semibold text-right text-slate-700">
+                    <td colSpan={7} className="border border-slate-200 px-3 py-2 font-semibold text-right text-slate-700">
                       Subtotal:
                     </td>
                     <td className="border border-slate-200 px-3 py-2 text-right font-mono font-bold text-slate-800">
@@ -1035,7 +1028,7 @@ export default function PurchaseOrderPage() {
                     <td className="border border-slate-200"></td>
                   </tr>
                   <tr className="bg-slate-50 border-t border-slate-300 text-xs">
-                    <td colSpan={5} className="border border-slate-200 px-3 py-2 font-semibold text-right text-slate-700">
+                    <td colSpan={7} className="border border-slate-200 px-3 py-2 font-semibold text-right text-slate-700">
                       Applicable GST (18%):
                     </td>
                     <td className="border border-slate-200 px-3 py-2 text-right font-mono font-semibold text-slate-700">
@@ -1044,7 +1037,7 @@ export default function PurchaseOrderPage() {
                     <td className="border border-slate-200"></td>
                   </tr>
                   <tr className="bg-blue-50 font-bold text-xs border-t-2 border-blue-600">
-                    <td colSpan={5} className="border border-slate-200 px-3 py-2 font-bold text-right text-blue-900">
+                    <td colSpan={7} className="border border-slate-200 px-3 py-2 font-bold text-right text-blue-900">
                       Grand Total Order Amount:
                     </td>
                     <td className="border border-slate-200 px-3 py-2 text-right font-mono text-base font-extrabold text-blue-700">
@@ -1144,32 +1137,25 @@ export default function PurchaseOrderPage() {
             </div>
           </div>
 
-          {/* Section 4: Logistics, Delivery & Special Remarks */}
+          {/* Section 4: Shipping Destination & Dispatch Handover Note */}
           <div className="bg-white border border-slate-200 rounded-sm shadow-sm overflow-hidden">
             <div className="bg-[#f8fafc] border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
                 <Truck className="w-4 h-4 text-purple-600" />
-                4. Logistics, Box Packaging & Shipping Destination
+                4. Delivery Destination & Mother Company Dispatch Workflow
               </span>
+              <Link
+                to="/operations/logistics"
+                className="text-[11px] font-semibold text-blue-600 hover:underline"
+              >
+                Open Logistics / Dispatch Module →
+              </Link>
             </div>
 
             <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div>
+              <div className="md:col-span-3">
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Estimated Number of Boxes
-                </label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={noOfBoxes}
-                  onChange={(e) => setNoOfBoxes(Number(e.target.value))}
-                  className="h-8 text-xs font-mono"
-                />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="block font-semibold text-slate-700 mb-1">
-                  Destination Delivery Address
+                  Destination Delivery Address (Ordered Under Sunoya Kids)
                 </label>
                 <Input
                   value={franchiseAddress}
@@ -1253,12 +1239,19 @@ export default function PurchaseOrderPage() {
             </DialogHeader>
 
             <div className="p-6 space-y-4 text-xs font-sans text-slate-900 max-h-[80vh] overflow-y-auto">
-              {/* Document Header */}
+              {/* Document Header — Suryadhi Learning Pvt. Ltd. Logo & Billing */}
               <div className="border-b pb-4 flex justify-between items-start">
-                <div>
-                  <h2 className="text-base font-extrabold text-black">SURYADHI LEARNING PVT. LTD.</h2>
-                  <p className="text-[11px] text-slate-600">Central Supply HQ & Educational Operations</p>
-                  <p className="text-[11px] text-slate-500 mt-1">Vendor: {viewPOModal.supplier}</p>
+                <div className="flex items-start gap-3">
+                  <img
+                    src={BRAND.logoSrc}
+                    alt="Suryadhi Learning Pvt. Ltd."
+                    className="h-12 w-auto object-contain"
+                  />
+                  <div>
+                    <h2 className="text-base font-extrabold text-black">SURYADHI LEARNING PVT. LTD.</h2>
+                    <p className="text-[11px] text-slate-600">51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra – 424002</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">Email: Info@suryadhi-learning.com | Mob: 7507791135, 02562 275135</p>
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="font-mono font-bold text-sm text-blue-700">{viewPOModal.poNo}</div>

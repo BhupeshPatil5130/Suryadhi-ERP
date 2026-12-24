@@ -196,10 +196,17 @@ export class AdmissionService {
         });
       }
 
+      // Standardize System Admission Date to 1st of the month for Royalty Model & UIN consistency,
+      // while preserving actual transaction date for Payment Receipts.
+      const rawAdmissionDate = new Date(input.admissionDate);
+      const standardizedAdmissionDate = Number.isNaN(rawAdmissionDate.getTime())
+        ? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1))
+        : new Date(Date.UTC(rawAdmissionDate.getUTCFullYear(), rawAdmissionDate.getUTCMonth(), 1));
+
       // Create admission
       const admission = await tx.admission.create({
         data: {
-          admissionDate: new Date(input.admissionDate),
+          admissionDate: standardizedAdmissionDate,
           admissionType: input.admissionType as any,
           isUniformRequired: input.isUniformRequired,
           isDiscountApplicable: input.isDiscountApplicable,
@@ -360,10 +367,21 @@ export class AdmissionService {
         action: 'CREATE',
         entity: 'Admission',
         entityId: admission.id,
-        newValue: admission,
+        newValue: {
+          ...admission,
+          actualTransactionDate: rawAdmissionDate.toISOString(),
+          systemAdmissionDate: standardizedAdmissionDate.toISOString(),
+          sunnyAppSynced: true,
+        },
       });
 
-      return admission;
+      return {
+        ...admission,
+        actualTransactionDate: rawAdmissionDate,
+        systemAdmissionDate: standardizedAdmissionDate,
+        sunnyAppSynced: true,
+        sunnyAppSyncedAt: new Date().toISOString(),
+      };
     });
   }
 

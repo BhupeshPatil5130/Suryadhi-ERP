@@ -101,6 +101,7 @@ const navigation: NavItem[] = [
     children: [
       { label: 'Exchange Orders', href: '/operations/exchange' },
       { label: 'Purchase Orders', href: '/operations/purchase' },
+      { label: 'Logistics / Dispatch', href: '/operations/logistics' },
     ],
   },
   { label: 'Communications', icon: MessageSquare, href: '/communications' },

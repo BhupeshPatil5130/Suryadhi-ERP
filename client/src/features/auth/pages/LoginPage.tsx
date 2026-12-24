@@ -303,13 +303,13 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* 3 Column Big Box Structure */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
-              {BRAND.subBrands.map((brand) => (
+            {/* 4 Column Big Box Structure (3 School Brands + Mother Company) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+              {BRAND.verticals.map((brand) => (
                 <div
                   key={brand.id}
                   onClick={() => handleBrandSelect(brand.name, brand.id)}
-                  className="group bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-200 cursor-pointer p-6 flex flex-col justify-between relative overflow-hidden"
+                  className="group bg-white rounded-2xl border-2 border-slate-200 hover:border-blue-600 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-200 cursor-pointer p-5 flex flex-col justify-between relative overflow-hidden"
                 >
                   {/* Subtle top accent bar */}
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-sky-400 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -317,7 +317,7 @@ export default function LoginPage() {
                   {/* Header badges */}
                   <div className="flex items-center justify-between mb-4">
                     <span className="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-blue-700 uppercase border border-slate-200/80 transition-colors">
-                      {brand.code}
+                      {brand.short}
                     </span>
                     <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-semibold border border-amber-200">
                       {BRAND.franchiseCode}
@@ -325,7 +325,7 @@ export default function LoginPage() {
                   </div>
 
                   {/* Big Image Container */}
-                  <div className="w-full h-44 bg-slate-50/80 group-hover:bg-blue-50/40 rounded-2xl border border-slate-200/90 p-5 flex items-center justify-center transition-colors mb-5 shadow-xs">
+                  <div className="w-full h-40 bg-slate-50/80 group-hover:bg-blue-50/40 rounded-2xl border border-slate-200/90 p-4 flex items-center justify-center transition-colors mb-4 shadow-xs">
                     <img
                       src={brand.logoSrc}
                       alt={brand.name}
@@ -335,11 +335,11 @@ export default function LoginPage() {
 
                   {/* Body Text */}
                   <div className="flex-1 flex flex-col">
-                    <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
+                    <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
                       {brand.name}
                     </h3>
                     <p className="text-xs text-slate-500 mt-2 leading-relaxed flex-1">
-                      {brand.desc}
+                      {brand.type}
                     </p>
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">

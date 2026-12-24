@@ -87,36 +87,37 @@ export class FeeService {
       else if (clean.includes('junior') || clean.includes('jr')) { reg = 8000; term = 6500; tuition = 12500; homeSunny = 7000; uniforms = 1500; }
       else if (clean.includes('senior') || clean.includes('sr')) { reg = 8500; term = 7000; tuition = 14000; homeSunny = 7500; uniforms = 1500; }
 
-      // Check admission month for term 1 vs term 2 prorating
+      // Quarter-based fee calculation:
+      // Q1 (Apr-Jul): Full annual fees
+      // Aug-Sep: Deduct Apr-Jul (4 months tuition); charge 8 months tuition + both Terms + Fixed
+      // Q2 (Oct-Dec): Deduct Term 1 & 6 months tuition; charge Term 2 + 6 months tuition + Fixed
+      // Q3 (Jan-Mar): Charge Term 2 + 3 months tuition + Fixed
       const admDate = input.admissionDate ? new Date(input.admissionDate) : new Date();
-      const month = admDate.getUTCMonth(); // 0 = Jan, 3 = Apr, 7 = Aug, 8 = Sep, 9 = Oct
-      const isTerm2Month = month >= 9 || month <= 2; // Oct (9), Nov (10), Dec (11), Jan (0), Feb (1), Mar (2)
+      const month = admDate.getUTCMonth(); // 0 = Jan .. 11 = Dec
+      const isQ1 = month >= 3 && month <= 6; // Apr, May, Jun, Jul
+      const isAugSep = month === 7 || month === 8; // Aug, Sep
+      const isQ2OctDec = month >= 9 && month <= 11; // Oct, Nov, Dec
+      const isQ3JanMar = month >= 0 && month <= 2; // Jan, Feb, Mar
 
-      const term1Term = isTerm2Month ? 0 : term / 2;
+      const term1Term = isQ2OctDec || isQ3JanMar ? 0 : term / 2;
       const term2Term = term / 2;
 
       let term1Tuit = 0;
       let term2Tuit = 0;
       const monthlyTuit = tuition / 12;
 
-      if (isTerm2Month) {
-        term1Tuit = 0;
-        let remaining = 6;
-        if (month === 10) remaining = 5; // Nov
-        else if (month === 11) remaining = 4; // Dec
-        else if (month === 0) remaining = 3; // Jan
-        else if (month === 1) remaining = 2; // Feb
-        else if (month === 2) remaining = 1; // Mar
-        term2Tuit = Math.round(monthlyTuit * remaining);
-      } else {
-        let remaining = 6;
-        if (month === 4) remaining = 5; // May
-        else if (month === 5) remaining = 4; // Jun
-        else if (month === 6) remaining = 3; // Jul
-        else if (month === 7) remaining = 2; // Aug
-        else if (month === 8) remaining = 1; // Sep
-        term1Tuit = Math.round(monthlyTuit * remaining);
+      if (isQ1) {
+        term1Tuit = tuition / 2;
         term2Tuit = tuition / 2;
+      } else if (isAugSep) {
+        term1Tuit = Math.round(monthlyTuit * 2);
+        term2Tuit = tuition / 2;
+      } else if (isQ2OctDec) {
+        term1Tuit = 0;
+        term2Tuit = tuition / 2;
+      } else {
+        term1Tuit = 0;
+        term2Tuit = Math.round(monthlyTuit * 3);
       }
 
       feeStructures = [
@@ -1125,11 +1126,13 @@ export class FeeService {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      doc.fontSize(16).font('Helvetica-Bold').fillColor('#1e3a8a').text('SUNOIAKIDS PRE-SCHOOL', { align: 'left' });
-      doc.fontSize(9).font('Helvetica').fillColor('#475569').text(schoolName);
-      doc.moveUp(1.5);
+      doc.fontSize(15).font('Helvetica-Bold').fillColor('#1e3a8a').text('Suryadhi Learning Private Limited', { align: 'left' });
+      doc.fontSize(8.5).font('Helvetica').fillColor('#475569')
+        .text('51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra - 424002')
+        .text('Email: Info@suryadhi-learning.com  |  Mobile: 7507791135, 02562 275135');
+      doc.moveUp(2.2);
       doc.fontSize(15).font('Helvetica-Bold').fillColor('#0f172a').text('FEE RECEIPT', { align: 'right' });
-      doc.moveDown(1.5);
+      doc.moveDown(2);
 
       doc.moveTo(40, doc.y).lineTo(555, doc.y).strokeColor('#cbd5e1').stroke();
       doc.moveDown(0.8);

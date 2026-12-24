@@ -62,6 +62,28 @@ export class OperationsController {
     }
   }
 
+  async verifyPurchaseOrderPayment(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const schoolId = this.getSchoolId(req);
+      const result = await operationsService.verifyPurchaseOrderPayment(id as string, schoolId, req.body || {});
+      res.status(200).json({ success: true, data: result });
+    } catch (error: any) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
+  async dispatchPurchaseOrder(req: Request, res: Response) {
+    try {
+      const { id } = req.params;
+      const schoolId = this.getSchoolId(req);
+      const result = await operationsService.dispatchPurchaseOrder(id as string, schoolId, req.body || {});
+      res.status(200).json({ success: true, data: result });
+    } catch (error: any) {
+      res.status(400).json({ success: false, error: error.message });
+    }
+  }
+
   async deletePurchaseOrder(req: Request, res: Response) {
     try {
       const { id } = req.params;

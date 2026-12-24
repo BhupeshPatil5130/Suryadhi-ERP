@@ -16,19 +16,21 @@ export default function EnquiryFollowUpPage() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { id } = useParams<{ id: string }>();
-  const isOnlineEnquiry =
-    location.pathname.includes('online-follow-up') || searchParams.get('type') === 'online';
-  const pageTitle = isOnlineEnquiry ? 'Online Enquiry Follow-up' : 'Walk-in Enquiry Follow-up';
   const [activeTab, setActiveTab] = useState<'history' | 'new'>('history');
-  
   const [enquiry, setEnquiry] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
+  const isLeadSquaredOrOnline =
+    location.pathname.includes('online-follow-up') ||
+    searchParams.get('type') === 'online' ||
+    /leadsquared|online|lsq|suryadhi/i.test(String(enquiry?.leadSource || enquiry?.enquirySource || ''));
+  const pageTitle = isLeadSquaredOrOnline ? 'Online Follow-up (Suryadhi LeadSquared)' : 'Walk-in Follow-up';
+
   // Form states for new follow up
   const [stage, setStage] = useState('Interested');
   const [subStage, setSubStage] = useState('Admission Enquiry (New Opportunity)');
-  const [stageReason, setStageReason] = useState('Walk-in Visit');
+  const [stageReason, setStageReason] = useState(isLeadSquaredOrOnline ? 'Online Follow' : 'Walk-in Follow');
   const [followUpDate, setFollowUpDate] = useState('');
   const [comment, setComment] = useState('');
 
@@ -37,7 +39,13 @@ export default function EnquiryFollowUpPage() {
       api.get(`/enquiries/${id}`)
         .then((res) => {
           if (res.data.success) {
-            setEnquiry(res.data.data);
+            const enq = res.data.data;
+            setEnquiry(enq);
+            const isOnline =
+              location.pathname.includes('online-follow-up') ||
+              searchParams.get('type') === 'online' ||
+              /leadsquared|online|lsq|suryadhi/i.test(String(enq?.leadSource || enq?.enquirySource || ''));
+            setStageReason(isOnline ? 'Online Follow' : 'Walk-in Follow');
           }
         })
         .catch(() => {})

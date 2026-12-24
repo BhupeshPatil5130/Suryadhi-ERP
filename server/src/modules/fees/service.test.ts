@@ -4,10 +4,14 @@ import prisma from '../../config/database';
 
 vi.mock('../../config/database', () => ({
   default: {
+    program: {
+      findFirst: vi.fn(),
+    },
     feeStructure: {
       findMany: vi.fn(),
     },
     discountType: {
+      findFirst: vi.fn(),
       findUnique: vi.fn(),
     },
     admission: {
@@ -49,7 +53,7 @@ describe('FeeService Unit Tests', () => {
       ];
 
       (prisma.feeStructure.findMany as any).mockResolvedValue(mockFeeStructures);
-      (prisma.discountType.findUnique as any).mockResolvedValue({ percentage: '10', flatAmount: null });
+      (prisma.discountType.findFirst as any).mockResolvedValue({ percentage: '10', flatAmount: null });
 
       const result = await feeService.calculateFee('school-1', {
         programId: 'prog-1',
@@ -64,12 +68,18 @@ describe('FeeService Unit Tests', () => {
       expect(result.term2Total).toBe(4500);
     });
 
-    it('should throw 404 AppError if no fee structure exists for program', async () => {
+    it('should fall back to standard rate card when no DB fee structure exists for program', async () => {
+      (prisma.program.findFirst as any).mockResolvedValue({ id: 'prog-pg', name: 'Play Group' });
       (prisma.feeStructure.findMany as any).mockResolvedValue([]);
 
-      await expect(
-        feeService.calculateFee('school-1', { programId: 'non-existent', admissionDate: '2026-08-14' })
-      ).rejects.toThrow('No fee structure found for this program');
+      const result = await feeService.calculateFee('school-1', {
+        programId: 'Play Group',
+        admissionDate: '2026-06-14',
+      });
+
+      expect(result.subtotal).toBe(27850);
+      expect(result.totalAmount).toBe(27850);
+      expect(result.feeBreakup.length).toBeGreaterThan(0);
     });
   });
 });

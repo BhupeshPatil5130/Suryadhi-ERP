@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/client';
+import { useUIStore } from '@/store';
+import { BRAND } from '@/lib/brand';
 
 import StatCard from '@/components/shared/StatCard';
 import PageHeader from '@/components/shared/PageHeader';
@@ -175,6 +177,9 @@ export default function DashboardPage() {
     { title: 'FCR Pending', value: data?.financials?.fcrPending ?? 0, icon: FileText, color: 'cyan' as const, link: '/reports/fcr' },
   ];
 
+  const { activeBrandId, setActiveBrandId, setActivePortal } = useUIStore();
+  const activeVertical = BRAND.verticals.find((v) => v.id === activeBrandId) || BRAND.verticals[0];
+
   const currentFeeCards = data?.feeRateCards?.length ? data.feeRateCards : fallbackFeeRateCards;
   const currentPOs = data?.purchaseOrders?.length ? data.purchaseOrders : fallbackPurchaseOrders;
   const currentInvoices = data?.recentInvoices || [];
@@ -185,6 +190,57 @@ export default function DashboardPage() {
         title="Dashboard"
         description="Monitor enrollments, finances, and operations at a glance."
       />
+
+      {/* Active Brand / Entity Dashboard Banner + 4-Dashboard Switcher */}
+      <div className="rounded-xl border border-border bg-card p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-28 rounded-lg bg-white border border-border/80 p-1.5 flex items-center justify-center shrink-0">
+            <img
+              src={activeVertical.logoSrc}
+              alt={activeVertical.name}
+              className="max-h-full max-w-full object-contain"
+            />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-foreground">{activeVertical.name}</h2>
+              <Badge variant="outline" className="text-[11px] font-semibold">
+                {activeVertical.type}
+              </Badge>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Active Brand Dashboard • Mother Company: <span className="font-medium text-foreground">{BRAND.companyName}</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {BRAND.verticals.map((v) => {
+            const isSelected = v.id === activeVertical.id;
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => {
+                  setActiveBrandId(v.id);
+                  setActivePortal(v.name);
+                }}
+                className={cn(
+                  'flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-all',
+                  isSelected
+                    ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary/30'
+                    : 'border-border bg-background/60 text-muted-foreground hover:text-foreground hover:bg-muted/60'
+                )}
+              >
+                <span className="h-5 w-8 rounded bg-white border border-border/50 p-0.5 flex items-center justify-center shrink-0">
+                  <img src={v.logoSrc} alt={v.short} className="max-h-full max-w-full object-contain" />
+                </span>
+                <span>{v.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Enrollment KPIs */}
       <section>

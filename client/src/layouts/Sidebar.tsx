@@ -80,6 +80,7 @@ const navigation: SidebarItem[] = [
     children: [
       { label: 'Exchange Order', href: '/operations/exchange' },
       { label: 'Purchase Order', href: '/operations/purchase' },
+      { label: 'Logistics / Dispatch', href: '/operations/logistics' },
     ],
   },
   {

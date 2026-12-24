@@ -70,6 +70,7 @@ const FeeRateCardPage = lazy(() => import('@/features/fees/pages/FeeRateCardPage
 // Operations
 const ProgramChangePage = lazy(() => import('@/features/operations/pages/ProgramChangePage'));
 const PurchaseOrderPage = lazy(() => import('@/features/operations/pages/PurchaseOrderPage'));
+const LogisticsDispatchPage = lazy(() => import('@/features/operations/pages/LogisticsDispatchPage'));
 const ExchangeOrdersPage = lazy(() => import('@/features/operations/pages/ExchangeOrdersPage'));
 const ReportShortageDamagePage = lazy(() => import('@/features/operations/pages/ReportShortageDamagePage'));
 
@@ -207,6 +208,7 @@ export default function AppRoutes() {
           {/* Operations & Program Change */}
           <Route path={PATHS.OPERATIONS.PROGRAM_CHANGE} element={<ProgramChangePage />} />
           <Route path={PATHS.OPERATIONS.PURCHASE} element={<PurchaseOrderPage />} />
+          <Route path={PATHS.OPERATIONS.LOGISTICS} element={<LogisticsDispatchPage />} />
           <Route path={PATHS.OPERATIONS.EXCHANGE} element={<ExchangeOrdersPage />} />
           <Route path={PATHS.OPERATIONS.SHORTAGE_REPORT} element={<ReportShortageDamagePage />} />
           <Route path={PATHS.OPERATIONS.SHORTAGE_DOWNLOAD} element={<DownloadShortageReportPage />} />

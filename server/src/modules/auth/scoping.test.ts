@@ -12,6 +12,7 @@ vi.mock('../../config/database', () => ({
     },
     studentDocument: {
       findFirst: vi.fn(),
+      findUnique: vi.fn(),
       update: vi.fn(),
     },
     admission: {
@@ -60,24 +61,29 @@ describe('Multi-Tenant Cross-School Data Scoping & Isolation Tests', () => {
     it('should reject fetching student profile if student belongs to School B and requested by School A', async () => {
       (prisma.student.findFirst as any).mockResolvedValue(null);
 
-      const profile = await studentService.getStudentProfile('student-b-1', 'school-A');
-      expect(profile).toBeNull();
+      await expect(
+        studentService.getStudentProfile('student-b-1', 'school-A')
+      ).rejects.toThrow('Student not found or access denied for this school');
       expect(prisma.student.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
             id: 'student-b-1',
-            admissions: { some: { schoolId: 'school-A', deletedAt: null } },
+            OR: [
+              { admissions: { some: { schoolId: 'school-A', deletedAt: null } } },
+              { enquiries: { some: { schoolId: 'school-A', deletedAt: null } } },
+            ],
           },
         })
       );
     });
 
     it('should throw Error when attempting to verify a document belonging to another school', async () => {
-      (prisma.studentDocument.findFirst as any).mockResolvedValue(null);
+      (prisma.studentDocument.findUnique as any).mockResolvedValue({ id: 'doc-b-1', studentId: 'student-b-1' });
+      (prisma.student.findFirst as any).mockResolvedValue(null);
 
       await expect(
         studentService.verifyDocument('doc-b-1', { verified: true }, 'school-A')
-      ).rejects.toThrow('Document not found or access denied');
+      ).rejects.toThrow('Student not found or access denied for this school');
     });
 
     it('should throw 404 AppError when updating status of a transfer request belonging to another school', async () => {

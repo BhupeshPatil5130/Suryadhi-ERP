@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/lib/toast';
 import { sanitizeCsvCell } from '@/lib/export';
+import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 
 export interface AdmissionReceiptData {
   studentName: string;
@@ -175,46 +176,64 @@ export function getFeeBreakdown(receipt: ReceiptItem, programName?: string): Fee
   // 4. Academic Year Fee Receipt:
   // Approved Fee Cards with Installment 1 and Installment 2
   const prog = (programName || '').toLowerCase();
+  let cardRows: FeeBreakdownItem[];
 
-  // 1. PlayGroup
   if (prog.includes('play')) {
-    return [
+    cardRows = [
       { label: 'Registration Fee', installment1: 6950, installment2: 0, total: 6950, amount: 6950 },
       { label: 'Term Fee', installment1: 2750, installment2: 2750, total: 5500, amount: 5500 },
       { label: 'Tuition Fee', installment1: 4750, installment2: 4750, total: 9500, amount: 9500 },
-      { label: 'HomeSunny App', installment1: 5900, installment2: 0, total: 5900, amount: 5900 },
+      { label: 'HomeBuddy App Fee', installment1: 5900, installment2: 0, total: 5900, amount: 5900 },
     ];
-  }
-
-  // 2. SUNOIA Junior
-  if (prog.includes('junior') || prog.includes('jr')) {
-    return [
+  } else if (prog.includes('junior') || prog.includes('jr')) {
+    cardRows = [
       { label: 'Registration Fee', installment1: 8000, installment2: 0, total: 8000, amount: 8000 },
       { label: 'Term Fee', installment1: 3250, installment2: 3250, total: 6500, amount: 6500 },
       { label: 'Tuition Fee', installment1: 6250, installment2: 6250, total: 12500, amount: 12500 },
-      { label: 'HomeSunny App', installment1: 7000, installment2: 0, total: 7000, amount: 7000 },
+      { label: 'HomeBuddy App Fee', installment1: 7000, installment2: 0, total: 7000, amount: 7000 },
       { label: 'Uniforms', installment1: 1500, installment2: 0, total: 1500, amount: 1500 },
     ];
-  }
-
-  // 3. SUNOIA Senior
-  if (prog.includes('senior') || prog.includes('sr')) {
-    return [
+  } else if (prog.includes('senior') || prog.includes('sr')) {
+    cardRows = [
       { label: 'Registration Fee', installment1: 8500, installment2: 0, total: 8500, amount: 8500 },
       { label: 'Term Fee', installment1: 3500, installment2: 3500, total: 7000, amount: 7000 },
       { label: 'Tuition Fee', installment1: 7000, installment2: 7000, total: 14000, amount: 14000 },
-      { label: 'HomeSunny App', installment1: 7500, installment2: 0, total: 7500, amount: 7500 },
+      { label: 'HomeBuddy App Fee', installment1: 7500, installment2: 0, total: 7500, amount: 7500 },
       { label: 'Uniforms', installment1: 1500, installment2: 0, total: 1500, amount: 1500 },
+    ];
+  } else {
+    cardRows = [
+      { label: 'Registration Fee', installment1: 7500, installment2: 0, total: 7500, amount: 7500 },
+      { label: 'Term Fee', installment1: 3000, installment2: 3000, total: 6000, amount: 6000 },
+      { label: 'Tuition Fee', installment1: 5500, installment2: 5500, total: 11000, amount: 11000 },
+      { label: 'HomeBuddy App Fee', installment1: 6500, installment2: 0, total: 6500, amount: 6500 },
     ];
   }
 
-  // 4. Nursery (Default)
-  return [
-    { label: 'Registration Fee', installment1: 7500, installment2: 0, total: 7500, amount: 7500 },
-    { label: 'Term Fee', installment1: 3000, installment2: 3000, total: 6000, amount: 6000 },
-    { label: 'Tuition Fee', installment1: 5500, installment2: 5500, total: 11000, amount: 11000 },
-    { label: 'HomeSunny App', installment1: 6500, installment2: 0, total: 6500, amount: 6500 },
-  ];
+  // Partial Payment Receipts: Explicitly display the exact fee head(s) being paid
+  // when receipt amount is less than the full Fee Card total.
+  const fullCardTotal = cardRows.reduce((sum, row) => sum + row.total, 0);
+  if (amt > 0 && amt < fullCardTotal) {
+    let remaining = amt;
+    const partialRows: FeeBreakdownItem[] = [];
+    for (const row of cardRows) {
+      if (remaining <= 0) break;
+      const alloc = Math.min(remaining, row.total);
+      const t1Alloc = Math.min(alloc, row.installment1);
+      const t2Alloc = Math.max(0, alloc - t1Alloc);
+      partialRows.push({
+        label: row.label,
+        installment1: t1Alloc,
+        installment2: t2Alloc,
+        total: alloc,
+        amount: alloc,
+      });
+      remaining = Math.round((remaining - alloc) * 100) / 100;
+    }
+    return partialRows;
+  }
+
+  return cardRows;
 }
 
 export function buildReceiptPrintHtml(r: ReceiptItem, data: AdmissionReceiptData): string {
@@ -477,26 +496,8 @@ export function buildReceiptPrintHtml(r: ReceiptItem, data: AdmissionReceiptData
 <body>
   <div class="sheet">
     <div class="header-row">
-      <div class="logo-container">
-        <!-- Bunny SVG -->
-        <svg width="52" height="52" viewBox="0 0 100 100" style="display:block;margin:0 auto 2px;">
-          <ellipse cx="38" cy="24" rx="7.5" ry="19" fill="#ffffff" stroke="#e11d48" stroke-width="2.5" transform="rotate(-8 38 24)" />
-          <ellipse cx="38" cy="24" rx="4" ry="13" fill="#ff4d6d" transform="rotate(-8 38 24)" />
-          <ellipse cx="62" cy="24" rx="7.5" ry="19" fill="#ffffff" stroke="#e11d48" stroke-width="2.5" transform="rotate(8 62 24)" />
-          <ellipse cx="62" cy="24" rx="4" ry="13" fill="#ff4d6d" transform="rotate(8 62 24)" />
-          <circle cx="50" cy="54" r="23" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-          <circle cx="43" cy="50" r="3" fill="#111827" />
-          <circle cx="57" cy="50" r="3" fill="#111827" />
-          <circle cx="36" cy="56" r="3" fill="#ff85a1" />
-          <circle cx="64" cy="56" r="3" fill="#ff85a1" />
-          <ellipse cx="50" cy="55" rx="3" ry="2.2" fill="#e11d48" />
-          <path d="M 46 58 Q 50 62 54 58" fill="none" stroke="#111827" stroke-width="1.8" stroke-linecap="round" />
-          <polygon points="42,74 50,77 42,80" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
-          <polygon points="58,74 50,77 58,80" fill="#eab308" stroke="#ca8a04" stroke-width="1" />
-          <circle cx="50" cy="77" r="2.2" fill="#ca8a04" />
-        </svg>
-        <div class="logo-title">Sunoia Kids</div>
-        <div class="logo-sub">Pre-School</div>
+      <div class="logo-container" style="border:none;padding:4px 0;text-align:left;width:210px;">
+        <img src="${suryadhiLogo}" alt="Suryadhi Learning Private Limited" style="height:58px;width:auto;object-fit:contain;" />
       </div>
 
       <div class="receipt-title">${
@@ -512,9 +513,10 @@ export function buildReceiptPrintHtml(r: ReceiptItem, data: AdmissionReceiptData
       }</div>
 
       <div class="franchise-box">
-        <div class="franchise-name">${data.franchiseeContactPerson || 'Rahul Khandale'}</div>
-        <div>${data.franchiseeAddress || 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District'}</div>
-        <div style="margin-top:4px;"><strong>Tel No:</strong> ${data.franchiseePhone || '9823990362'}</div>
+        <div class="franchise-name">Suryadhi Learning Private Limited</div>
+        <div>51, Keshar Nagar, Nakane Road,<br/>Deopur, Dhule, Maharashtra – 424002</div>
+        <div style="margin-top:4px;"><strong>Email:</strong> Info@suryadhi-learning.com</div>
+        <div style="margin-top:2px;"><strong>Mobile:</strong> 7507791135, 02562 275135</div>
       </div>
     </div>
 
@@ -1263,55 +1265,15 @@ export default function ReceiptDetailsViewer({
             ref={sheetRef}
             className="receipt-paper bg-white border border-[#777] p-6 sm:p-8 w-full max-w-[780px] shadow-md text-slate-900 font-sans text-xs leading-normal"
           >
-            {/* Header: SK Bunny Logo Box + RECEIPT + Franchise Box */}
+            {/* Header: Suryadhi Learning Logo + RECEIPT + Company Details Box */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
-              {/* SK Mascot Logo Box */}
-              <div className="border border-[#1e3a8a] p-2.5 text-center w-[200px] bg-white shrink-0 shadow-sm">
-                {/* Cute Bunny SVG */}
-                <svg width="54" height="54" viewBox="0 0 100 100" className="mx-auto mb-1">
-                  <ellipse
-                    cx="38"
-                    cy="24"
-                    rx="7.5"
-                    ry="19"
-                    fill="#ffffff"
-                    stroke="#e11d48"
-                    strokeWidth="2.5"
-                    transform="rotate(-8 38 24)"
-                  />
-                  <ellipse cx="38" cy="24" rx="4" ry="13" fill="#ff4d6d" transform="rotate(-8 38 24)" />
-                  <ellipse
-                    cx="62"
-                    cy="24"
-                    rx="7.5"
-                    ry="19"
-                    fill="#ffffff"
-                    stroke="#e11d48"
-                    strokeWidth="2.5"
-                    transform="rotate(8 62 24)"
-                  />
-                  <ellipse cx="62" cy="24" rx="4" ry="13" fill="#ff4d6d" transform="rotate(8 62 24)" />
-                  <circle cx="50" cy="54" r="23" fill="#ffffff" stroke="#1d4ed8" strokeWidth="2.5" />
-                  <circle cx="43" cy="50" r="3" fill="#111827" />
-                  <circle cx="57" cy="50" r="3" fill="#111827" />
-                  <circle cx="36" cy="56" r="3" fill="#ff85a1" />
-                  <circle cx="64" cy="56" r="3" fill="#ff85a1" />
-                  <ellipse cx="50" cy="55" rx="3" ry="2.2" fill="#e11d48" />
-                  <path d="M 46 58 Q 50 62 54 58" fill="none" stroke="#111827" strokeWidth="1.8" strokeLinecap="round" />
-                  <polygon points="42,74 50,77 42,80" fill="#eab308" stroke="#ca8a04" strokeWidth="1" />
-                  <polygon points="58,74 50,77 58,80" fill="#eab308" stroke="#ca8a04" strokeWidth="1" />
-                  <circle cx="50" cy="77" r="2.2" fill="#ca8a04" />
-                </svg>
-
-                {/* Blue border frame around SK Kids */}
-                <div className="border border-[#1d4ed8] px-2.5 py-1 mt-1 bg-white">
-                  <div className="text-[19px] font-black text-[#1d4ed8] tracking-tight leading-tight">
-                    Sunoia Kids
-                  </div>
-                </div>
-                <div className="text-[11px] font-bold text-[#1e3a8a] tracking-widest uppercase mt-1">
-                  Pre-School
-                </div>
+              {/* Suryadhi Learning Logo Box */}
+              <div className="w-[210px] bg-white shrink-0 py-1">
+                <img
+                  src={suryadhiLogo}
+                  alt="Suryadhi Learning Private Limited"
+                  className="h-14 w-auto object-contain"
+                />
               </div>
 
               {/* Bold RECEIPT Title */}
@@ -1321,17 +1283,20 @@ export default function ReceiptDetailsViewer({
                 </h1>
               </div>
 
-              {/* Franchise Details Box */}
+              {/* Company Details Box */}
               <div className="border border-slate-900 p-2.5 text-[11px] leading-snug w-full sm:w-[280px] text-slate-800">
                 <div className="font-bold text-[11.5px] text-slate-900">
-                  {data.franchiseeContactPerson || 'Rahul Khandale'}
+                  Suryadhi Learning Private Limited
                 </div>
                 <div className="mt-1 text-[10.5px] text-slate-700">
-                  {data.franchiseeAddress ||
-                    'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District'}
+                  51, Keshar Nagar, Nakane Road,<br />
+                  Deopur, Dhule, Maharashtra – 424002
                 </div>
-                <div className="mt-1.5 font-medium text-[11px]">
-                  <strong>Tel No:</strong> {data.franchiseePhone || '9823990362'}
+                <div className="mt-1 text-[10.5px]">
+                  <strong>Email:</strong> Info@suryadhi-learning.com
+                </div>
+                <div className="mt-0.5 text-[10.5px]">
+                  <strong>Mobile:</strong> 7507791135, 02562 275135
                 </div>
               </div>
             </div>
