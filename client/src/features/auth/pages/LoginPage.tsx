@@ -127,8 +127,8 @@ export default function LoginPage() {
   };
 
   const activeSubBrand =
-    BRAND.subBrands.find((b) => b.id === selectedBrandId || b.name === selectedPortal) ||
-    BRAND.subBrands[0];
+    BRAND.verticals.find((b) => b.id === selectedBrandId || b.name === selectedPortal) ||
+    BRAND.verticals[0];
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] py-10 relative">
@@ -149,24 +149,28 @@ export default function LoginPage() {
           <>
             {/* Header / Brand Logo */}
             <div className="text-center mb-8">
-              <div className="w-28 h-28 rounded-3xl overflow-hidden mx-auto mb-3 border-2 border-slate-200/90 shadow-xl bg-white p-2.5 flex items-center justify-center">
-                <img
-                  src={BRAND.iconSrc}
-                  alt="Suryadhi Learning"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="bg-white px-4 py-1.5 rounded-xl border border-slate-200/90 inline-block shadow-xs mb-3">
+              <div className="bg-white px-6 py-4 rounded-2xl border border-slate-200/90 shadow-lg inline-flex items-center justify-center mb-4">
                 <img
                   src={BRAND.logoSrc}
-                  alt={BRAND.systemName}
-                  className="h-7 mx-auto object-contain"
+                  alt={BRAND.companyName}
+                  className="h-14 w-auto object-contain"
                 />
               </div>
               <h1 className="text-2xl font-black text-slate-900 tracking-tight">
                 {BRAND.systemName}
               </h1>
-              <div className="flex items-center justify-center gap-2 mt-2">
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
+                {BRAND.subBrands.map((b) => (
+                  <div
+                    key={b.id}
+                    title={b.name}
+                    className="h-9 px-2.5 rounded-lg bg-white border border-slate-200 shadow-xs flex items-center justify-center"
+                  >
+                    <img src={b.logoSrc} alt={b.name} className="h-6 w-auto object-contain" />
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-center justify-center gap-2 mt-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                   <Building2 className="h-3.5 w-3.5 text-amber-600" />
                   Franchisee: <strong>{BRAND.franchiseCode}</strong>

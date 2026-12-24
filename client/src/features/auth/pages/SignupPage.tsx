@@ -86,8 +86,8 @@ export default function SignupPage() {
             {/* Main Logo */}
             <div className="relative w-64 h-64 rounded-3xl overflow-hidden border-4 border-white shadow-2xl shadow-blue-500/30 bg-white flex items-center justify-center p-6">
               <img
-                src={BRAND.iconSrc}
-                alt="Suryadhi"
+                src={BRAND.logoSrc}
+                alt={BRAND.companyName}
                 className="w-full h-full object-contain"
               />
             </div>
@@ -95,12 +95,16 @@ export default function SignupPage() {
 
           {/* Brand Text */}
           <div className="mt-8 text-center">
-            <div className="bg-white/90 backdrop-blur-sm px-5 py-2 rounded-2xl border border-white/60 inline-block shadow-md mb-4">
-              <img
-                src={BRAND.logoSrc}
-                alt={BRAND.systemName}
-                className="h-8 mx-auto object-contain"
-              />
+            <div className="flex items-center justify-center gap-2.5 mb-4">
+              {BRAND.subBrands.map((b) => (
+                <div
+                  key={b.id}
+                  title={b.name}
+                  className="bg-white/95 px-3 py-1.5 rounded-xl border border-white/80 shadow-sm flex items-center justify-center"
+                >
+                  <img src={b.logoSrc} alt={b.name} className="h-7 w-auto object-contain" />
+                </div>
+              ))}
             </div>
             <h1 className="text-5xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-3">
               {BRAND.systemAbbr}
