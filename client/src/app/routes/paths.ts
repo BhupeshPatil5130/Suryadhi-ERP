@@ -7,6 +7,7 @@ export const PATHS = {
   SIGNUP: '/signup',
   DASHBOARD: '/dashboard',
   PROFILE: '/profile',
+
   MANAGE_USERS: '/manage-users',
 
   // ── Enquiry ────────────────────────────────────────────
