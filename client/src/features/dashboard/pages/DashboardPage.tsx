@@ -192,7 +192,7 @@ export default function DashboardPage() {
       />
 
       {/* Active Brand / Entity Dashboard Banner + 4-Dashboard Switcher */}
-      <div className="rounded-xl border border-border bg-card p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
+      {/* <div className="rounded-xl border border-border bg-card p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-4">
           <div className="h-14 w-28 rounded-lg bg-white border border-border/80 p-1.5 flex items-center justify-center shrink-0">
             <img
@@ -240,7 +240,7 @@ export default function DashboardPage() {
             );
           })}
         </div>
-      </div>
+      </div> */}
 
       {/* Enrollment KPIs */}
       <section>
