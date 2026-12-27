@@ -96,7 +96,16 @@ export default function LoginPage() {
   const handleBrandSelect = (brandName: string, brandId: string) => {
     setSelectedPortal(brandName);
     setSelectedBrandId(brandId);
-    setStep('academicYear');
+
+    // Set default / current Academic Year and go directly to Dashboard
+    const yearLabel = selectedYear || academicYears[0] || 'Apr 26 - Mar 27';
+    setAcademicYear(yearLabel);
+    const matchedYear = academicYearsRaw.find((y) => y.label === yearLabel);
+    setAcademicYearId(matchedYear ? matchedYear.id : 'ay1');
+
+    setActivePortal(brandName);
+    setActiveBrandId(brandId);
+    navigate('/dashboard');
   };
 
   const handleProceed = () => {
@@ -294,7 +303,7 @@ export default function LoginPage() {
             <div className="text-center max-w-2xl mx-auto mb-10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 mb-3">
                 <Sparkles className="h-3.5 w-3.5 text-blue-600" />
-                <span>Step 2 of 3: Select School Brand</span>
+                <span>Step 2 of 2: Select School Brand</span>
               </div>
 
               <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
@@ -321,7 +330,7 @@ export default function LoginPage() {
                   {/* Header badges */}
                   <div className="flex items-center justify-between gap-2 mb-4">
                     <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-semibold border border-amber-200 truncate">
-                      {BRAND.franchiseCode}
+                      {brand.franchiseCenter}
                     </span>
                     <span className="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-blue-700 uppercase border border-slate-200/80 transition-colors shrink-0">
                       {brand.code}
@@ -348,7 +357,7 @@ export default function LoginPage() {
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
                       <span>Franchise Center:</span>
-                      <strong className="text-slate-800">{BRAND.franchiseCode}</strong>
+                      <strong className="text-slate-800">{brand.franchiseCenter}</strong>
                     </div>
                   </div>
 

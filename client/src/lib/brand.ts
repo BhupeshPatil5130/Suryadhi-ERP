@@ -141,6 +141,7 @@ export const BRAND = {
     {
       id: 'UNIX',
       code: 'SNK',
+      franchiseCenter: 'SNK-Dhule-Deopur',
       name: 'SUNOIAKIDS PRE-SCHOOL',
       short: 'SNK',
       type: 'Franchise Pre-School',
@@ -149,6 +150,7 @@ export const BRAND = {
     {
       id: 'UTOPIA_WORLD',
       code: 'SWS',
+      franchiseCenter: 'SWS-Dhule-Deopur',
       name: 'SUNOIA WORLD PRE-SCHOOL',
       short: 'SWS',
       type: 'Premium Pre-School Chain',
@@ -157,6 +159,7 @@ export const BRAND = {
     {
       id: 'UTOPIA_GLOBAL',
       code: 'SGS',
+      franchiseCenter: 'SGS-Dhule-Deopur',
       name: 'SUNOIA GLOBAL SCHOOL',
       short: 'SGS',
       type: 'K-12 School Chain',
@@ -165,6 +168,7 @@ export const BRAND = {
     {
       id: 'SEMS',
       code: 'STE',
+      franchiseCenter: 'STE-Dhule-Deopur',
       name: 'SURYADHI TRINITY ECOSYSTEM',
       short: 'STE',
       type: 'Mother Company & Ecosystem',
