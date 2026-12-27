@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { Search, FileDown, RefreshCw, ChevronDown, ChevronUp, Loader2, Copy } from 'lucide-react';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface OnlinePayment {
   id: string;
@@ -213,7 +214,7 @@ export default function OnlinePaymentsPage() {
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">Franchisee</label>
-                  <Input value="SNK - Dhule - Deopur" readOnly className="h-9 bg-muted/20" />
+                  <Input value={getActiveVertical().franchiseDisplay} readOnly className="h-9 bg-muted/20" />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

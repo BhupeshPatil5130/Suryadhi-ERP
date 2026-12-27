@@ -7,6 +7,7 @@
   import { Download, FileText, FileSpreadsheet, Presentation, Search } from 'lucide-react';
   import { downloadAsExcel, downloadAsWord, downloadAsPowerPoint, downloadAsPDF } from '@/lib/export';
   import { showToast } from '@/lib/toast';
+  import { getActiveVertical } from '@/lib/brand';
 
   interface TransferredStudentRow {
     id: string;
@@ -27,7 +28,7 @@
   export default function TransferredStudentReportPage() {
     const [data] = useState<TransferredStudentRow[]>(dummyTransferredStudents);
     const [findText, setFindText] = useState('');
-    const franchisee = 'SNK - Dhule - Deopur';
+    const franchisee = getActiveVertical().franchiseDisplay;
 
     const handleExport = (format: 'word' | 'excel' | 'powerpoint' | 'pdf') => {
       const exportData = data.map(d => ({

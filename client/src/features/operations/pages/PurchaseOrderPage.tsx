@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/client';
-import { BRAND } from '@/lib/brand';
+import { BRAND, getActiveVertical } from '@/lib/brand';
 import { type ColumnDef } from '@tanstack/react-table';
 import PageHeader from '@/components/shared/PageHeader';
 import DataTable from '@/components/shared/DataTable';
@@ -241,9 +241,10 @@ export default function PurchaseOrderPage() {
   const [viewPOModal, setViewPOModal] = useState<PurchaseOrder | null>(null);
   const [viewDepositModal, setViewDepositModal] = useState<PurchaseOrder | null>(null);
 
-  // Franchise Details (Sunoya Kids Center Ordering -> Suryadhi Learning Pvt. Ltd. Billing)
-  const franchiseCode = 'Sunoya Kids — SNK - Dhule - Deopur';
-  const franchiseName = 'Sunoya Kids Pre-School (Deopur Center)';
+  // Franchise Details (Dynamic per selected brand -> Suryadhi Learning Pvt. Ltd. Billing)
+  const activeVertical = getActiveVertical();
+  const franchiseCode = `${activeVertical.name} — ${activeVertical.franchiseDisplay}`;
+  const franchiseName = `${activeVertical.name} (Deopur Center)`;
   const franchiseAddress = 'Plot No. 14, Near Deopur Chowk, Dhule, Maharashtra - 424002';
 
   // Load orders from backend if available

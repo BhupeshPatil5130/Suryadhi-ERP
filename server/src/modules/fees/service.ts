@@ -10,8 +10,8 @@ import {
   ConvertBulkPaymentInput,
 } from './schema';
 
-export function formatInvoiceNumber(inv?: string | null): string {
-  if (!inv || inv === 'Not Generated' || inv === 'N/A') return 'SNK/3201/0001/2026';
+export function formatInvoiceNumber(inv?: string | null, brandCode = 'SNK'): string {
+  if (!inv || inv === 'Not Generated' || inv === 'N/A') return `${brandCode}/3201/0001/2026`;
   const str = inv.trim().replace(/^INV[-_/]/i, '');
   const parts = str.split('/');
   if (parts.length >= 4) {
@@ -25,11 +25,11 @@ export function formatInvoiceNumber(inv?: string | null): string {
     else if (year.length === 4 && year.startsWith('25')) year = '2025';
     else if (year.length === 2) year = `20${year}`;
     else if (!year) year = '2026';
-    return `SNK/${schoolCode}/${seq}/${year}`;
+    return `${brandCode}/${schoolCode}/${seq}/${year}`;
   }
   const allNums = str.replace(/[^0-9]/g, '');
   const seq = allNums ? allNums.slice(-4).padStart(4, '0') : '0001';
-  return `SNK/3201/${seq}/2026`;
+  return `${brandCode}/3201/${seq}/2026`;
 }
 
 export class FeeService {
@@ -1095,7 +1095,12 @@ export class FeeService {
   /**
    * Generate Receipt PDF buffer and send to parent's registered email
    */
-  async sendReceiptEmail(receiptId: string, schoolId?: string, overrideEmail?: string) {
+  async sendReceiptEmail(
+    receiptId: string,
+    schoolId?: string,
+    overrideEmail?: string,
+    brand?: { code?: string; name?: string }
+  ) {
     const receipt = await this.getReceiptById(receiptId, schoolId);
     const stu = receipt.admission?.student;
     const par = stu?.parent;
@@ -1109,8 +1114,8 @@ export class FeeService {
     const parentName = par?.motherName || par?.fatherName || 'Parent';
     const programName = receipt.admission?.program?.name || 'Nursery';
     const batchName = receipt.admission?.batch?.timeSlot || 'Morning Shift';
-    const schoolName = receipt.admission?.school?.name || 'SUNOIAKIDS Pre-School';
-    const invoiceNumber = receipt.invoice?.invoiceNumber || formatInvoiceNumber(stu?.uin);
+    const schoolName = receipt.admission?.school?.name || brand?.name || 'SUNOIAKIDS PRE-SCHOOL';
+    const invoiceNumber = receipt.invoice?.invoiceNumber || formatInvoiceNumber(stu?.uin, brand?.code);
     const receiptDate = receipt.receiptDate
       ? new Date(receipt.receiptDate).toLocaleDateString('en-GB')
       : new Date().toLocaleDateString('en-GB');

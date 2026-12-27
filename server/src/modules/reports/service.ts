@@ -284,7 +284,7 @@ export class ReportsService {
       where: { id: schoolId },
       select: { code: true, name: true, city: true },
     });
-    const franchiseeCode = school?.code || 'SNK - Dhule - Deopur';
+    const franchiseeCode = school?.code || (filters?.brandFranchiseCenter as string) || 'SNK - Dhule - Deopur';
     const defaultLocality = school?.city || 'Dhule';
 
     // Build the filter for enquiries

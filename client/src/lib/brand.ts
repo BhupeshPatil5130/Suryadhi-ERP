@@ -142,7 +142,9 @@ export const BRAND = {
       id: 'UNIX',
       code: 'SNK',
       franchiseCenter: 'SNK-Dhule-Deopur',
+      franchiseDisplay: 'SNK - Dhule - Deopur',
       name: 'SUNOIAKIDS PRE-SCHOOL',
+      systemTitle: 'SUNOIAKIDS PRE-SCHOOL MANAGEMENT SYSTEM',
       short: 'SNK',
       type: 'Franchise Pre-School',
       logoSrc: unixGlobalPreschoolLogo,
@@ -151,7 +153,9 @@ export const BRAND = {
       id: 'UTOPIA_WORLD',
       code: 'SWS',
       franchiseCenter: 'SWS-Dhule-Deopur',
+      franchiseDisplay: 'SWS - Dhule - Deopur',
       name: 'SUNOIA WORLD PRE-SCHOOL',
+      systemTitle: 'SUNOIA WORLD PRE-SCHOOL MANAGEMENT SYSTEM',
       short: 'SWS',
       type: 'Premium Pre-School Chain',
       logoSrc: utopiaWorldPreschoolLogo,
@@ -160,7 +164,9 @@ export const BRAND = {
       id: 'UTOPIA_GLOBAL',
       code: 'SGS',
       franchiseCenter: 'SGS-Dhule-Deopur',
+      franchiseDisplay: 'SGS - Dhule - Deopur',
       name: 'SUNOIA GLOBAL SCHOOL',
+      systemTitle: 'SUNOIA GLOBAL SCHOOL MANAGEMENT SYSTEM',
       short: 'SGS',
       type: 'K-12 School Chain',
       logoSrc: utopiaGlobalSchoolLogo,
@@ -169,7 +175,9 @@ export const BRAND = {
       id: 'SEMS',
       code: 'STE',
       franchiseCenter: 'STE-Dhule-Deopur',
+      franchiseDisplay: 'STE - Dhule - Deopur',
       name: 'SURYADHI TRINITY ECOSYSTEM',
+      systemTitle: 'SURYADHI TRINITY ECOSYSTEM MANAGEMENT SYSTEM',
       short: 'STE',
       type: 'Mother Company & Ecosystem',
       logoSrc: suryadhiLearningLogo,
@@ -187,3 +195,12 @@ export const BRAND = {
 export type PortalName = (typeof BRAND.portals)[number]['name'];
 export type VerticalId = (typeof BRAND.verticals)[number]['id'];
 export type SubBrand = (typeof BRAND.subBrands)[number];
+export type BrandVertical = (typeof BRAND.verticals)[number];
+
+export function getActiveVertical(brandId?: string | null): BrandVertical {
+  const id =
+    brandId ||
+    (typeof window !== 'undefined' ? localStorage.getItem('activeBrandId') : null) ||
+    'UNIX';
+  return BRAND.verticals.find((v) => v.id === id || v.code === id) || BRAND.verticals[0];
+}

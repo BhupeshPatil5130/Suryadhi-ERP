@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import api from '@/api/client';
 import { showToast } from '@/lib/toast';
 import { useUIStore } from '@/store';
+import { getActiveVertical } from '@/lib/brand';
 
 interface FormState {
   academicYearId: string;
@@ -483,7 +484,7 @@ export default function UpdateAdmissionPage() {
               <div className="hidden md:block"></div>
 
               <div className="grid grid-cols-[180px_1fr] items-center gap-4">
-                <Label className="text-right text-slate-600 font-normal text-[13px] leading-tight">Has any of the child's kin attended SunoiaKids before?</Label>
+                <Label className="text-right text-slate-600 font-normal text-[13px] leading-tight">Has any of the child's kin attended {getActiveVertical().name} before?</Label>
                 <RadioGroup value={form.isKinAttended} onValueChange={(v) => setField('isKinAttended', v)} className="flex gap-4 items-center h-8">
                   <div className="flex items-center space-x-1.5"><RadioGroupItem value="yes" id="kin-yes" /><Label htmlFor="kin-yes" className="font-normal text-[13px]">Yes</Label></div>
                   <div className="flex items-center space-x-1.5"><RadioGroupItem value="no" id="kin-no" /><Label htmlFor="kin-no" className="font-normal text-[13px]">No</Label></div>

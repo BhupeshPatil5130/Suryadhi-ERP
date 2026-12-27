@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Download, FileText, FileSpreadsheet, Presentation } from 'lucide-react';
 import { downloadAsExcel, downloadAsWord, downloadAsPowerPoint, downloadAsPDF } from '@/lib/export';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface TransferredStudentRow {
   id: string;
@@ -25,7 +26,7 @@ const dummyTransferredStudents: TransferredStudentRow[] = [
 
 export default function TransferredStudentReportPage() {
   const [data] = useState<TransferredStudentRow[]>(dummyTransferredStudents);
-  const franchisee = 'SNK - Dhule - Deopur';
+  const franchisee = getActiveVertical().franchiseDisplay;
 
   const handleExport = (format: 'word' | 'excel' | 'powerpoint' | 'pdf') => {
     const exportData = data.map(d => ({

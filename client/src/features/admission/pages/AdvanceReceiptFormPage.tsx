@@ -12,6 +12,7 @@ import ReceiptDetailsViewer, {
   formatInvoiceNumber,
   getFeeBreakdown as getViewerFeeBreakdown,
 } from '@/features/admission/components/ReceiptDetailsViewer';
+import { getActiveVertical } from '@/lib/brand';
 import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 
 interface AdmissionData {
@@ -196,7 +197,7 @@ export default function AdvanceReceiptFormPage() {
           email: d.student?.parent?.fatherEmail || d.student?.parent?.motherEmail || '',
           address: d.student?.address || 'Dhule',
           academicYear: d.academicYear?.label || 'Apr 26 - May 27',
-          franchisee: d.school?.name || 'SNK - Dhule - Deopur',
+          franchisee: d.school?.name || getActiveVertical().franchiseDisplay,
           franchiseeContactPerson: 'Rahul Khandale',
           franchiseeAddress: d.school?.address || 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
           franchiseePhone: d.school?.phone || '9823990362',
@@ -242,7 +243,7 @@ export default function AdvanceReceiptFormPage() {
         email: 'parent@sunoiakids.com',
         address: 'Dhule',
         academicYear: 'Apr 26 - May 27',
-        franchisee: 'SNK - Dhule - Deopur',
+        franchisee: getActiveVertical().franchiseDisplay,
         franchiseeContactPerson: 'Rahul Khandale',
         franchiseeAddress: 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
         franchiseePhone: '9823990362',

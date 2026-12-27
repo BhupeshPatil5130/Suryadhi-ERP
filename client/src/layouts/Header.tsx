@@ -31,7 +31,15 @@ export default function Header() {
     academicYearId,
     setAcademicYear,
     setAcademicYearId,
+    activeBrandId,
   } = useUIStore();
+  const activeVertical = BRAND.verticals.find((v) => v.id === activeBrandId) || BRAND.verticals[0];
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.title = activeVertical.systemTitle;
+    }
+  }, [activeVertical.systemTitle]);
   const [showProfile, setShowProfile] = useState(false);
   const [academicYears, setAcademicYears] = useState<Array<{ id: string; label: string; isCurrent?: boolean }>>([]);
   const profileRef = useRef<HTMLDivElement>(null);
@@ -111,23 +119,15 @@ export default function Header() {
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* SUNOIAKIDS Logo Badge */}
-        <Link to="/dashboard" className="flex items-center shrink-0">
-          <div className="bg-black px-2 py-0.5 rounded-[4px] shadow-sm flex items-center justify-center border border-white/15 select-none">
-            <img
-              src={BRAND.subBrands[0].logoSrc}
-              alt="SUNOIAKIDS Pre-School"
-              className="h-9 w-auto object-contain"
-            />
-          </div>
-        </Link>
-
-        {/* Brand System Title: SUNOIAKIDS PRE-SCHOOL MANAGEMENT SYSTEM */}
-        <div className="flex items-center min-w-0">
-          <span className="text-[#eab308] font-bold text-xs sm:text-[13px] md:text-sm tracking-wide sm:tracking-wider uppercase truncate select-none drop-shadow-xs">
-            SUNOIAKIDS PRE-SCHOOL MANAGEMENT SYSTEM
+        {/* Brand System Title (Text-only, per selected brand) */}
+        <Link to="/dashboard" className="flex items-center gap-2 min-w-0">
+          <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[#eab308] text-[11px] font-extrabold tracking-wider shrink-0">
+            {activeVertical.code}
           </span>
-        </div>
+          <span className="text-[#eab308] font-bold text-xs sm:text-[13px] md:text-sm tracking-wide sm:tracking-wider uppercase truncate select-none drop-shadow-xs">
+            {activeVertical.systemTitle}
+          </span>
+        </Link>
       </div>
 
       {/* Right Controls */}
@@ -145,7 +145,7 @@ export default function Header() {
         {/* Franchise Badge */}
         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#222630] text-amber-300 text-xs font-semibold border border-amber-500/30 shadow-xs">
           <Building2 className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-          <span>Franchisee: <strong className="text-white font-bold">{BRAND.franchiseCode}</strong></span>
+          <span>Franchisee: <strong className="text-white font-bold">{activeVertical.franchiseCenter}</strong></span>
         </div>
 
         {/* Academic Year Global Selector */}

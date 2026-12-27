@@ -8,6 +8,7 @@ import { Download, FileText, FileSpreadsheet, Presentation, Search } from 'lucid
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { downloadAsExcel, downloadAsWord, downloadAsPowerPoint, downloadAsPDF } from '@/lib/export';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface CancelledReceiptRow {
   id: string;
@@ -46,7 +47,7 @@ const dummyCancelledReceipts: CancelledReceiptRow[] = [
 export default function CancelledReceiptsReportPage() {
   const [data] = useState<CancelledReceiptRow[]>(dummyCancelledReceipts);
   const [findText, setFindText] = useState('');
-  const franchisee = 'SNK - Dhule - Deopur';
+  const franchisee = getActiveVertical().franchiseDisplay;
 
   const handleExport = (format: 'word' | 'excel' | 'powerpoint' | 'pdf') => {
     const exportData = data.map(d => ({

@@ -9,6 +9,7 @@ import { Search, Upload, Filter, Mail, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import api from '@/api/client';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface SupportTicket {
   id: string;
@@ -204,7 +205,7 @@ export default function HelpdeskSupportPage() {
                         <SelectValue placeholder="Select Franchisee" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="yavatmal">SNK - Dhule - Deopur_8...</SelectItem>
+                        <SelectItem value="yavatmal">{getActiveVertical().franchiseDisplay}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

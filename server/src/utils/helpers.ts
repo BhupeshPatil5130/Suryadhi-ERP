@@ -1,5 +1,35 @@
 import prisma from '../config/database';
 
+export interface BrandContext {
+  id: 'UNIX' | 'UTOPIA_WORLD' | 'UTOPIA_GLOBAL' | 'SEMS';
+  code: 'SNK' | 'SWS' | 'SGS' | 'STE';
+  name: string;
+  franchiseCenter: string;
+}
+
+const BRAND_MAP: Record<string, BrandContext> = {
+  UNIX: { id: 'UNIX', code: 'SNK', name: 'SUNOIAKIDS PRE-SCHOOL', franchiseCenter: 'SNK - Dhule - Deopur' },
+  SNK: { id: 'UNIX', code: 'SNK', name: 'SUNOIAKIDS PRE-SCHOOL', franchiseCenter: 'SNK - Dhule - Deopur' },
+  UTOPIA_WORLD: { id: 'UTOPIA_WORLD', code: 'SWS', name: 'SUNOIA WORLD PRE-SCHOOL', franchiseCenter: 'SWS - Dhule - Deopur' },
+  SWS: { id: 'UTOPIA_WORLD', code: 'SWS', name: 'SUNOIA WORLD PRE-SCHOOL', franchiseCenter: 'SWS - Dhule - Deopur' },
+  UTOPIA_GLOBAL: { id: 'UTOPIA_GLOBAL', code: 'SGS', name: 'SUNOIA GLOBAL SCHOOL', franchiseCenter: 'SGS - Dhule - Deopur' },
+  SGS: { id: 'UTOPIA_GLOBAL', code: 'SGS', name: 'SUNOIA GLOBAL SCHOOL', franchiseCenter: 'SGS - Dhule - Deopur' },
+  SEMS: { id: 'SEMS', code: 'STE', name: 'SURYADHI TRINITY ECOSYSTEM', franchiseCenter: 'STE - Dhule - Deopur' },
+  STE: { id: 'SEMS', code: 'STE', name: 'SURYADHI TRINITY ECOSYSTEM', franchiseCenter: 'STE - Dhule - Deopur' },
+};
+
+export function getBrandContext(req?: { headers?: any; query?: any } | null): BrandContext {
+  const raw = String(
+    req?.headers?.['x-brand-code'] ||
+      req?.headers?.['x-brand-id'] ||
+      req?.query?.brand ||
+      'SNK'
+  )
+    .trim()
+    .toUpperCase();
+  return BRAND_MAP[raw] || BRAND_MAP.SNK;
+}
+
 interface AuditLogEntry {
   userId?: string;
   action: string;

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import api from '@/api/client';
+import { getActiveVertical } from '@/lib/brand';
 import ReceiptDetailsViewer, {
   ReceiptItem,
   AdmissionReceiptData,
@@ -54,7 +55,7 @@ export default function PrintReceiptPage() {
         program: s.program || 'Nursery',
         batch: s.batch || 'Morning Shift',
         academicYear: s.academicYear || 'Apr 26 - May 27',
-        franchisee: 'SNK - Dhule - Deopur',
+        franchisee: getActiveVertical().franchiseDisplay,
         franchiseeContactPerson: 'Rahul Khandale',
         franchiseeAddress: 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
         franchiseePhone: '9823990362',
@@ -112,7 +113,7 @@ export default function PrintReceiptPage() {
             program: adm.program?.name || 'Nursery',
             batch: adm.batch?.name || 'Morning Shift',
             academicYear: adm.academicYear?.name || 'Apr 26 - May 27',
-            franchisee: adm.school?.name || 'SNK - Dhule - Deopur',
+            franchisee: adm.school?.name || getActiveVertical().franchiseDisplay,
             franchiseeContactPerson: 'Rahul Khandale',
             franchiseeAddress: adm.school?.address || 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
             franchiseePhone: adm.school?.phone || '9823990362',
@@ -158,7 +159,7 @@ export default function PrintReceiptPage() {
     program: 'Nursery',
     batch: 'Morning Shift',
     academicYear: 'Apr 26 - May 27',
-    franchisee: 'SNK - Dhule - Deopur',
+    franchisee: getActiveVertical().franchiseDisplay,
     franchiseeContactPerson: 'Rahul Khandale',
     franchiseeAddress: 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
     franchiseePhone: '9823990362',

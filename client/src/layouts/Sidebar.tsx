@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { useUIStore } from '@/store';
-import { BRAND } from '@/lib/brand';
+import { BRAND, getActiveVertical } from '@/lib/brand';
 import {
   LayoutDashboard,
   BarChart3,
@@ -283,7 +283,10 @@ export default function Sidebar() {
       {/* Footer */}
       {!sidebarCollapsed && (
         <div className="border-t border-[#282c35] bg-[#16181f]/70 px-4 py-2.5 shrink-0">
-          <p className="text-[10px] text-slate-400 font-medium">
+          <p className="text-[10px] text-amber-400/90 font-semibold truncate">
+            {getActiveVertical().name} ({getActiveVertical().code})
+          </p>
+          <p className="text-[10px] text-slate-400 font-medium mt-0.5">
             {BRAND.poweredBy}
           </p>
           <p className="text-[9px] text-slate-500 mt-0.5">

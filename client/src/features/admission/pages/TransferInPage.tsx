@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Loader2, RefreshCw, CheckCircle2, Eye, XCircle } from 'lucide-react';
 import api from '@/api/client';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface TransferInRecord {
   id: string;
@@ -22,7 +23,7 @@ const DEFAULT_TRANSFER_IN: TransferInRecord[] = [
     studentName: 'Aarav Nishant Deshmukh',
     uin: 'SNK/3201/0088/2027',
     fromSchool: 'SK-Pune-Kothrud',
-    toSchool: 'SNK - Dhule - Deopur',
+    toSchool: getActiveVertical().franchiseDisplay,
     programName: 'Play Group',
     transferInDate: '10-06-2026',
     status: 'REQUESTED',
@@ -32,7 +33,7 @@ const DEFAULT_TRANSFER_IN: TransferInRecord[] = [
     studentName: 'Anvi Rakesh Kulkarni',
     uin: 'SNK/3201/0092/2027',
     fromSchool: 'SK-Mumbai-Andheri',
-    toSchool: 'SNK - Dhule - Deopur',
+    toSchool: getActiveVertical().franchiseDisplay,
     programName: 'Nursery',
     transferInDate: '15-06-2026',
     status: 'APPROVED',
@@ -42,7 +43,7 @@ const DEFAULT_TRANSFER_IN: TransferInRecord[] = [
     studentName: 'Reyansh Sachin Patil',
     uin: 'SNK/3201/0097/2027',
     fromSchool: 'SK-Nashik-CollegeRoad',
-    toSchool: 'SNK - Dhule - Deopur',
+    toSchool: getActiveVertical().franchiseDisplay,
     programName: 'SUNOIA Junior',
     transferInDate: '20-06-2026',
     status: 'COMPLETED',

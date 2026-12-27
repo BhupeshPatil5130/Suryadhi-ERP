@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { admissionService } from './service';
-import { getEffectiveSchoolId } from '../../utils/helpers';
+import { getEffectiveSchoolId, getBrandContext } from '../../utils/helpers';
 import { AppError } from '../../middleware/errorHandler';
 
 export class AdmissionController {
@@ -32,7 +32,8 @@ export class AdmissionController {
   async create(req: Request, res: Response, next: NextFunction) {
     try {
       const schoolId = this.getSchoolId(req);
-      const admission = await admissionService.create(schoolId, req.body, req.user!.userId);
+      const brand = getBrandContext(req);
+      const admission = await admissionService.create(schoolId, req.body, req.user!.userId, brand.code);
       res.status(201).json({ success: true, data: admission });
     } catch (error) { next(error); }
   }
@@ -40,7 +41,8 @@ export class AdmissionController {
   async update(req: Request, res: Response, next: NextFunction) {
     try {
       const schoolId = this.getSchoolId(req);
-      const admission = await admissionService.update(req.params.id as string, schoolId, req.body, req.user!.userId);
+      const brand = getBrandContext(req);
+      const admission = await admissionService.update(req.params.id as string, schoolId, req.body, req.user!.userId, brand.code);
       res.json({ success: true, data: admission });
     } catch (error) { next(error); }
   }

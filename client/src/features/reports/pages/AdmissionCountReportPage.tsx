@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Search, RotateCcw, AlertCircle, Users, Download } from 'lucide-react';
 import api from '@/api/client';
+import { getActiveVertical } from '@/lib/brand';
 import { downloadAsCSV } from '@/lib/export';
 
 interface ProgramAdmissionCount {
@@ -69,16 +70,18 @@ export default function AdmissionCountReportPage() {
       'Program Name': r.programName,
       'Admission Count': r.admissionCount,
       'Month': selectedMonth,
-      'Center': 'SNK - Dhule - Deopur'
+      'Center': getActiveVertical().franchiseDisplay
     }));
     downloadAsCSV(exportRows, `Admission_Count_${selectedMonth.replace(' ', '_')}`);
   };
 
+  const activeVertical = getActiveVertical();
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <PageHeader
-        title="Admission Count as per Sunoiakids"
-        description="Official enrolled student counts verified against Sunoiakids Head Office portal"
+        title={`Admission Count as per ${activeVertical.name}`}
+        description={`Official enrolled student counts verified against ${activeVertical.name} Head Office portal`}
       />
 
       {/* Main Container Card */}
@@ -87,10 +90,10 @@ export default function AdmissionCountReportPage() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <CardTitle className="text-sm font-bold text-slate-800">
-                 Admission Count as per Sunoiakids
+                 Admission Count as per {activeVertical.name}
               </CardTitle>
               <p className="text-xs text-slate-500 mt-0.5">
-                Center: <span className="font-semibold text-blue-700">SNK - Dhule - Deopur</span>
+                Center: <span className="font-semibold text-blue-700">{activeVertical.franchiseDisplay}</span>
               </p>
             </div>
 

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 import api from '@/api/client';
+import { getActiveVertical } from '@/lib/brand';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -281,7 +282,7 @@ export default function UpdateEnquiryPage() {
               </div>
 
               <div className="grid grid-cols-3 items-center gap-4">
-                <Label className="text-right text-slate-600 font-normal text-[13px] leading-tight">How did you hear about SunoiaKids?</Label>
+                <Label className="text-right text-slate-600 font-normal text-[13px] leading-tight">How did you hear about {getActiveVertical().name}?</Label>
                 <div className="col-span-2">
                   <Select value={watch('mediaSourceId')} onValueChange={(v) => setValue('mediaSourceId', v)}>
                     <SelectTrigger className="h-8 text-[13px] border-slate-300 shadow-none rounded-sm bg-white">

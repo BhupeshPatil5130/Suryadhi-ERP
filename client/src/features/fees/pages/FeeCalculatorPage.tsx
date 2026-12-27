@@ -3,6 +3,7 @@ import { Menu, Printer, Download } from 'lucide-react';
 import { showToast } from '@/lib/toast';
 import { downloadAsCSV } from '@/lib/export';
 import { useUIStore } from '@/store';
+import { getActiveVertical } from '@/lib/brand';
 import api from '@/api/client';
 
 interface ProgramFeeConfig {
@@ -250,7 +251,7 @@ export default function FeeCalculatorPage() {
   const [isCalculating, setIsCalculating] = useState<boolean>(false);
 
   // Franchisee & Year details
-  const franchisee = 'SNK - Dhule - Deopur';
+  const franchisee = getActiveVertical().franchiseDisplay;
   const selectedYear = useUIStore((s) => s.academicYear);
   const academicYear = selectedYear || 'Apr 26 - Mar 27';
 

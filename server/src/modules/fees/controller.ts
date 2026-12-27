@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { feeService } from './service';
+import { getBrandContext } from '../../utils/helpers';
 
 export class FeeController {
   async calculate(req: Request, res: Response, next: NextFunction) {
@@ -106,7 +107,8 @@ export class FeeController {
       const result = await feeService.sendReceiptEmail(
         req.params.id as string,
         req.user?.schoolId,
-        req.body?.email
+        req.body?.email,
+        getBrandContext(req)
       );
       res.json({ success: true, data: result });
     } catch (error) { next(error); }

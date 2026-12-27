@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Menu, FileText, Plus, Loader2, Receipt, ArrowLeft, Printer, Mail, Trash2, Eye } from 'lucide-react';
 import api from '@/api/client';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 import ReceiptDetailsViewer, {
   buildReceiptPrintHtml,
   AdmissionReceiptData,
@@ -121,7 +122,7 @@ export default function ViewReceiptPage() {
       program: programName || 'Nursery',
       invoiceNumber: 'N/A',
       academicYear: 'April 2026 to March 2027',
-      franchisee: 'SNK - Dhule - Deopur',
+      franchisee: getActiveVertical().franchiseDisplay,
       franchiseeContactPerson: 'Rahul Khandale',
       franchiseeAddress: 'Mohanlal Mangal Karyalay, Yavatmal road in front of forest office, ward number-1, At Post Taluka-Arni, District',
       franchiseePhone: '9823990362',

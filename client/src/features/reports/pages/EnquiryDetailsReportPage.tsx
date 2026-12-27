@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Download, FileText, FileSpreadsheet, Presentation } from 'lucide-react';
 import { downloadAsExcel, downloadAsWord, downloadAsPowerPoint, downloadAsPDF } from '@/lib/export';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 
 interface EnquiryReportRow {
   id: string;
@@ -26,7 +27,7 @@ const dummyEnquiryReportData: EnquiryReportRow[] = [
 
 export default function EnquiryDetailsReportPage() {
   const [data] = useState<EnquiryReportRow[]>(dummyEnquiryReportData);
-  const franchisee = 'SNK - Dhule - Deopur';
+  const franchisee = getActiveVertical().franchiseDisplay;
 
   const handleExport = (format: 'word' | 'excel' | 'powerpoint' | 'pdf') => {
     const exportData = data.map(d => ({

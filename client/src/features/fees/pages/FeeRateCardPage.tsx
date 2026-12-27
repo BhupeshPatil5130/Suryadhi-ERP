@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Printer, Download, CheckCircle, Info } from 'lucide-react';
 import { formatCurrency } from '@/lib/utils';
+import { getActiveVertical } from '@/lib/brand';
 import { apiDownload } from '@/lib/downloadUtils';
 
 interface FeeStructure {
@@ -24,7 +25,7 @@ const APPROVED_FEE_RATES: FeeStructure[] = [
 
 export default function FeeRateCardPage() {
   const [rates] = useState<FeeStructure[]>(APPROVED_FEE_RATES);
-  const franchisee = 'SNK - Dhule - Deopur';
+  const franchisee = getActiveVertical().franchiseDisplay;
   const feeYear = 'Apr 26 - Mar 27';
 
   return (

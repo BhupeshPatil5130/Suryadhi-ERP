@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 import { ArrowLeft, Loader2, Save, User, CalendarDays, UserSquare2, Info, Printer, Mail, CheckCircle2, X } from 'lucide-react';
 import api from '@/api/client';
+import { getActiveVertical } from '@/lib/brand';
 import PageHeader from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -365,7 +366,7 @@ export default function CreateEnquiryPage() {
           </CardHeader>
           <CardContent className="pt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label className={labelClass}>Has Sibling in SunoiaKids ? *</label>
+              <label className={labelClass}>Has Sibling in {getActiveVertical().name} ? *</label>
               <div className="flex flex-wrap gap-4 mt-2">
                 {[true, false].map((val) => (
                   <label key={String(val)} className="flex items-center gap-2 cursor-pointer group">

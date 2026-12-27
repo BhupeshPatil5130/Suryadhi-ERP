@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/client';
-import { BRAND } from '@/lib/brand';
+import { BRAND, getActiveVertical } from '@/lib/brand';
 import PageHeader from '@/components/shared/PageHeader';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -197,7 +197,7 @@ export default function LogisticsDispatchPage() {
     <div className="space-y-6">
       <PageHeader
         title="Logistics & Dispatch (Mother Company)"
-        description="Suryadhi Learning Pvt. Ltd. — Verify center payment receipts before packing & dispatching Sunoya Kids POs."
+        description={`Suryadhi Learning Pvt. Ltd. — Verify center payment receipts before packing & dispatching ${getActiveVertical().name} POs.`}
       >
         <Link to="/operations/purchase">
           <Button variant="outline" size="sm" className="gap-1.5">
@@ -248,7 +248,7 @@ export default function LogisticsDispatchPage() {
               <thead>
                 <tr className="border-b border-border bg-muted/50 text-left">
                   <th className="p-3 font-semibold">PO Number</th>
-                  <th className="p-3 font-semibold">Order Head (Sunoya Kids)</th>
+                  <th className="p-3 font-semibold">Order Head ({getActiveVertical().short})</th>
                   <th className="p-3 font-semibold text-right">Amount</th>
                   <th className="p-3 font-semibold">Payment Receipt</th>
                   <th className="p-3 font-semibold">Verification Status</th>

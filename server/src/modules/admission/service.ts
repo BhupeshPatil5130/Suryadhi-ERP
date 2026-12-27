@@ -123,7 +123,7 @@ export class AdmissionService {
   /**
    * Create new admission with student and parent records
    */
-  async create(schoolId: string, input: CreateAdmissionInput, userId: string) {
+  async create(schoolId: string, input: CreateAdmissionInput, userId: string, brandCode = 'SNK') {
     return prisma.$transaction(async (tx) => {
       // Create parent record
       const parent = await tx.parent.create({
@@ -149,7 +149,7 @@ export class AdmissionService {
       const schoolCode = (school?.code?.replace(/[^0-9]/g, '') || '3201').slice(-4).padStart(4, '0');
       const ayYear = academicYear?.endDate ? new Date(academicYear.endDate).getFullYear().toString() : '2027';
       
-      const newUin = `SNK/${schoolCode}/${seq.toString().padStart(4, '0')}/${ayYear}`;
+      const newUin = `${brandCode}/${schoolCode}/${seq.toString().padStart(4, '0')}/${ayYear}`;
 
       // Create or update student record
       let student;
@@ -388,7 +388,7 @@ export class AdmissionService {
   /**
    * Update admission details
    */
-  async update(id: string, schoolId: string, input: UpdateAdmissionInput, userId: string) {
+  async update(id: string, schoolId: string, input: UpdateAdmissionInput, userId: string, brandCode = 'SNK') {
     const existing = await this.getById(id, schoolId);
 
     return prisma.$transaction(async (tx) => {
@@ -526,7 +526,7 @@ export class AdmissionService {
 
           const netAmount = totalAmount - discountAmount;
 
-          const invoiceNumber = existing.student?.uin || `SNK/3201/${id.slice(-4)}/2027`;
+          const invoiceNumber = existing.student?.uin || `${brandCode}/3201/${id.slice(-4)}/2027`;
 
           await tx.invoice.create({
             data: {

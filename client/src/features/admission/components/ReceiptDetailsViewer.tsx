@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { showToast } from '@/lib/toast';
 import { sanitizeCsvCell } from '@/lib/export';
+import { getActiveVertical } from '@/lib/brand';
 import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 
 export interface AdmissionReceiptData {
@@ -115,12 +116,13 @@ export function formatReceiptDate(dateStr?: string | null): string {
 }
 
 export function formatInvoiceNumber(inv?: string | null): string {
-  if (!inv || inv === 'Not Generated' || inv === 'N/A') return 'SNK/3201/0001/2026';
+  const brandCode = getActiveVertical().code;
+  if (!inv || inv === 'Not Generated' || inv === 'N/A') return `${brandCode}/3201/0001/2026`;
   const str = inv.trim().replace(/^INV[-_/]/i, '');
 
   const parts = str.split('/');
   if (parts.length >= 4) {
-    const prefix = 'SNK';
+    const prefix = brandCode;
     const schoolDigits = parts[1].replace(/[^0-9]/g, '');
     const schoolCode = schoolDigits ? schoolDigits.slice(-4).padStart(4, '0') : '3201';
     const seqDigits = parts[2].replace(/[^0-9]/g, '');
@@ -142,7 +144,7 @@ export function formatInvoiceNumber(inv?: string | null): string {
 
   const allNums = str.replace(/[^0-9]/g, '');
   const seq = allNums ? allNums.slice(-4).padStart(4, '0') : '0001';
-  return `SNK/3201/${seq}/2026`;
+  return `${brandCode}/3201/${seq}/2026`;
 }
 
 export interface FeeBreakdownItem {

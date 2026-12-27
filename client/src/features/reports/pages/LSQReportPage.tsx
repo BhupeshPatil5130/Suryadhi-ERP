@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Download, RefreshCw } from 'lucide-react';
 import { downloadCSV } from '@/lib/downloadUtils';
 import { showToast } from '@/lib/toast';
+import { getActiveVertical } from '@/lib/brand';
 import api from '@/api/client';
 import EnquiryActionButtons from '@/features/enquiry/pages/actionButtons/EnquiryActionButtons';
 
@@ -88,7 +89,7 @@ const formatDateDDMMYYYY = (dateStr: string | Date | undefined | null): string =
 export default function LSQReportPage() {
   const [programSummary, setProgramSummary] = useState<ProgramSummaryItem[]>(DEFAULT_PROGRAM_CARDS);
   const [data, setData] = useState<LSQEnquiryRow[]>(DEFAULT_ENQUIRY_ROWS);
-  const [franchiseeCode, setFranchiseeCode] = useState<string>('SNK - Dhule - Deopur');
+  const [franchiseeCode, setFranchiseeCode] = useState<string>(() => getActiveVertical().franchiseDisplay);
   const [isLoading, setIsLoading] = useState(true);
   const [pageSize, setPageSize] = useState('25');
 

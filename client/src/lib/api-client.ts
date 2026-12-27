@@ -4,6 +4,7 @@
  * and automatic token refresh on 401 responses.
  */
 import axios from 'axios';
+import { getActiveVertical } from '@/lib/brand';
 
 const rawApiUrl = (import.meta as any).env?.VITE_API_URL;
 export const API_BASE_URL = rawApiUrl
@@ -40,6 +41,11 @@ apiClient.interceptors.request.use((config) => {
   const academicYearId = localStorage.getItem('academicYearId');
   if (academicYearId) {
     config.headers['X-Academic-Year-Id'] = academicYearId;
+  }
+
+  const brand = getActiveVertical();
+  if (brand?.code) {
+    config.headers['X-Brand-Code'] = brand.code;
   }
 
   return config;

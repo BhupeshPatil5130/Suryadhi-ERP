@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { reportsService } from './service';
+import { getBrandContext } from '../../utils/helpers';
 
 export class ReportsController {
   private withAcademicYear(req: Request) {
@@ -87,7 +88,11 @@ export class ReportsController {
 
   async lsqEnquiries(req: Request, res: Response, next: NextFunction) {
     try {
-      const result = await reportsService.getLSQEnquiriesReport(req.user!.schoolId!, req.query);
+      const brand = getBrandContext(req);
+      const result = await reportsService.getLSQEnquiriesReport(req.user!.schoolId!, {
+        ...req.query,
+        brandFranchiseCenter: brand.franchiseCenter,
+      });
       res.json({ success: true, ...result });
     } catch (error) { next(error); }
   }

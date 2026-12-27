@@ -139,10 +139,12 @@ export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const activeVertical = BRAND.verticals.find((v) => v.id === activeBrandId) || BRAND.verticals[0];
+
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
-        const res = await api.get('/dashboard');
+        const res = await api.get('/dashboard', { params: { brand: activeVertical.code } });
         if (res.data?.success) {
           setData(res.data.data);
         }
@@ -154,7 +156,7 @@ export default function DashboardPage() {
     };
 
     fetchDashboardData();
-  }, []);
+  }, [activeVertical.code]);
 
   if (isLoading) {
     return <div className="p-8 text-center text-muted-foreground">Loading dashboard...</div>;
@@ -178,8 +180,6 @@ export default function DashboardPage() {
     { title: 'FCR Pending', value: data?.financials?.fcrPending ?? 0, icon: FileText, color: 'cyan' as const, link: '/reports/fcr' },
   ];
 
-  const activeVertical = BRAND.verticals.find((v) => v.id === activeBrandId) || BRAND.verticals[0];
-
   const currentFeeCards = data?.feeRateCards?.length ? data.feeRateCards : fallbackFeeRateCards;
   const currentPOs = data?.purchaseOrders?.length ? data.purchaseOrders : fallbackPurchaseOrders;
   const currentInvoices = data?.recentInvoices || [];
@@ -187,30 +187,26 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Dashboard"
-        description="Monitor enrollments, finances, and operations at a glance."
+        title={`${activeVertical.name} — Dashboard`}
+        description={`${activeVertical.systemTitle} • Center: ${activeVertical.franchiseCenter}`}
       />
 
-      {/* Active Brand / Entity Dashboard Banner (no branch/brand switching) */}
-      <div className="rounded-xl border border-border bg-card p-4 flex items-center gap-4 shadow-xs">
-        <div className="h-14 w-28 rounded-lg bg-white border border-border/80 p-1.5 flex items-center justify-center shrink-0">
-          <img
-            src={activeVertical.logoSrc}
-            alt={activeVertical.name}
-            className="max-h-full max-w-full object-contain"
-          />
-        </div>
+      {/* Active Brand / System Identity Banner (text-only, isolated per selected brand) */}
+      <div className="rounded-xl border border-border bg-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-foreground">{activeVertical.name}</h2>
-            <Badge variant="outline" className="text-[11px] font-semibold">
+            <Badge variant="outline" className="text-[11px] font-bold tracking-wider">
               {activeVertical.code}
             </Badge>
+            <h2 className="text-base font-bold text-foreground">{activeVertical.systemTitle}</h2>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Franchise Center: <span className="font-medium text-foreground">{activeVertical.franchiseCenter}</span> • {activeVertical.type}
+            Brand: <span className="font-medium text-foreground">{activeVertical.name}</span> • Franchise Center: <span className="font-medium text-foreground">{activeVertical.franchiseCenter}</span> • {activeVertical.type}
           </p>
         </div>
+        <Badge className="bg-primary/10 text-primary border border-primary/20 text-[11px] font-semibold">
+          Active System: {activeVertical.code}
+        </Badge>
       </div>
 
       {/* Enrollment KPIs */}
