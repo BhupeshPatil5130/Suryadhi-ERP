@@ -138,7 +138,20 @@ export const useAuthStore = create<AuthStore>((set) => ({
     let token = localStorage.getItem('accessToken');
     const refreshToken = localStorage.getItem('refreshToken');
 
-    // If no access token but refresh token exists, attempt refresh first
+    // Proactively clear expired accessToken so we refresh before hitting /auth/me (avoids noisy 401)
+    if (token) {
+      try {
+        const payload = JSON.parse(atob(token.split('.')[1] || ''));
+        if (payload?.exp && payload.exp * 1000 <= Date.now()) {
+          token = null;
+          localStorage.removeItem('accessToken');
+        }
+      } catch {
+        // Malformed token: let /auth/me or refresh handle it
+      }
+    }
+
+    // If no access token (or expired) and refresh token exists, attempt refresh first
     if (!token && refreshToken) {
       try {
         const { data } = await authApi.refresh();
@@ -173,25 +186,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
         return;
       }
     } catch {
-      // Access token verification failed — try refreshing if refreshToken exists
-      if (refreshToken) {
-        try {
-          const { data } = await authApi.refresh();
-          if (data.success && data.data.accessToken) {
-            localStorage.setItem('accessToken', data.data.accessToken);
-            if (data.data.refreshToken) {
-              localStorage.setItem('refreshToken', data.data.refreshToken);
-            }
-            const meRes = await authApi.me();
-            if (meRes.data.success) {
-              set({ user: meRes.data.data, isAuthenticated: true, isLoading: false });
-              return;
-            }
-          }
-        } catch {
-          // Refresh failed
-        }
-      }
+      // apiClient response interceptor already attempted token refresh on 401
     }
 
     // If both access token & refresh token checks failed, clear state
