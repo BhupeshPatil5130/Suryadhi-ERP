@@ -135,6 +135,7 @@ function FeeRateAccordion({ card }: { card: typeof fallbackFeeRateCards[0] }) {
 
 // ─── Dashboard Page ────────────────────────────────────────
 export default function DashboardPage() {
+  const { activeBrandId, setActiveBrandId, setActivePortal } = useUIStore();
   const [data, setData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -177,7 +178,6 @@ export default function DashboardPage() {
     { title: 'FCR Pending', value: data?.financials?.fcrPending ?? 0, icon: FileText, color: 'cyan' as const, link: '/reports/fcr' },
   ];
 
-  const { activeBrandId, setActiveBrandId, setActivePortal } = useUIStore();
   const activeVertical = BRAND.verticals.find((v) => v.id === activeBrandId) || BRAND.verticals[0];
 
   const currentFeeCards = data?.feeRateCards?.length ? data.feeRateCards : fallbackFeeRateCards;
