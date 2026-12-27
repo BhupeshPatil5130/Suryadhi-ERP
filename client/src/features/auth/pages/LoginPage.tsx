@@ -319,12 +319,12 @@ export default function LoginPage() {
                   <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-sky-400 opacity-0 group-hover:opacity-100 transition-opacity" />
 
                   {/* Header badges */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-blue-700 uppercase border border-slate-200/80 transition-colors">
-                      {brand.short}
-                    </span>
-                    <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-semibold border border-amber-200">
+                  <div className="flex items-center justify-between gap-2 mb-4">
+                    <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded font-semibold border border-amber-200 truncate">
                       {BRAND.franchiseCode}
+                    </span>
+                    <span className="px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider bg-slate-100 group-hover:bg-blue-50 text-slate-700 group-hover:text-blue-700 uppercase border border-slate-200/80 transition-colors shrink-0">
+                      {brand.code}
                     </span>
                   </div>
 
@@ -339,10 +339,10 @@ export default function LoginPage() {
 
                   {/* Body Text */}
                   <div className="flex-1 flex flex-col">
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
+                    <h3 className="text-[15px] font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug break-words min-h-[2.6rem] flex items-center">
                       {brand.name}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-2 leading-relaxed flex-1">
+                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed flex-1">
                       {brand.type}
                     </p>
 

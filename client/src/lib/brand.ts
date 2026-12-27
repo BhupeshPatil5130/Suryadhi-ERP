@@ -13,10 +13,10 @@ import suryadhiMainLogo from '@/assets/logos/suryadhi-main.png';
 import suryadhiLearningLogo from '@/assets/logos/suryadhi-learning.png';
 // Sub-Brand 1 — Sunoya Kids (SUNOIAKIDS PRE-SCHOOL logo)
 import unixGlobalPreschoolLogo from '@/assets/logos/unix-global-preschool.jpg';
-// Sub-Brand 2 — Sunoya Preschool / Sunoya World School
+// Sub-Brand 2 — SUNOIA WORLD PRE-SCHOOL
 import utopiaWorldPreschoolLogo from '@/assets/logos/utopia-world-preschool.png';
-// Sub-Brand 3 — Sunoya School
-import utopiaGlobalSchoolLogo from '@/assets/logos/utopia-global-school.png';
+// Sub-Brand 3 — SUNOIA GLOBAL SCHOOL
+import utopiaGlobalSchoolLogo from '@/assets/logos/sunoia-global-school.jpg';
 
 // ─── Brand Config ─────────────────────────────────────────────────────────────
 export const BRAND = {
@@ -74,9 +74,9 @@ export const BRAND = {
   subBrands: [
     {
       id: 'UNIX',
-      name: 'Sunoya Kids',
-      shortName: 'Sunoya Kids',
-      fullName: 'Sunoya Kids Pre-School',
+      name: 'SUNOIAKIDS PRE-SCHOOL',
+      shortName: 'SUNOIAKIDS',
+      fullName: 'SUNOIAKIDS PRE-SCHOOL',
       desc: 'Pre-School & Early Childhood Center',
       code: 'SNK',
       color: 'blue',
@@ -84,9 +84,9 @@ export const BRAND = {
     },
     {
       id: 'UTOPIA_WORLD',
-      name: 'Sunoya Preschool / Sunoya World School',
-      shortName: 'Sunoya World',
-      fullName: 'Sunoya Preschool / Sunoya World School',
+      name: 'SUNOIA WORLD PRE-SCHOOL',
+      shortName: 'SUNOIA WORLD',
+      fullName: 'SUNOIA WORLD PRE-SCHOOL',
       desc: 'World Pre-School & Day Care Network',
       code: 'SWS',
       color: 'teal',
@@ -94,11 +94,11 @@ export const BRAND = {
     },
     {
       id: 'UTOPIA_GLOBAL',
-      name: 'Sunoya School',
-      shortName: 'Sunoya School',
-      fullName: 'Sunoya School',
+      name: 'SUNOIA GLOBAL SCHOOL',
+      shortName: 'SUNOIA GLOBAL',
+      fullName: 'SUNOIA GLOBAL SCHOOL',
       desc: 'K-12 & Global Foundation School',
-      code: 'SNS',
+      code: 'SGS',
       color: 'indigo',
       logoSrc: utopiaGlobalSchoolLogo,
     },
@@ -107,29 +107,29 @@ export const BRAND = {
   // ─── Applications / Sub-Brand Portals ──────────────────────────────────────
   portals: [
     {
-      name: 'Sunoya Kids',
-      fullName: 'Sunoya Kids Pre-School',
+      name: 'SUNOIAKIDS PRE-SCHOOL',
+      fullName: 'SUNOIAKIDS PRE-SCHOOL',
       desc: 'Pre-School Franchise & Fee Management',
       color: 'blue',
       logoSrc: unixGlobalPreschoolLogo,
     },
     {
-      name: 'Sunoya Preschool / Sunoya World School',
-      fullName: 'Sunoya Preschool / Sunoya World School',
+      name: 'SUNOIA WORLD PRE-SCHOOL',
+      fullName: 'SUNOIA WORLD PRE-SCHOOL',
       desc: 'World Pre-School Network & Admissions',
       color: 'teal',
       logoSrc: utopiaWorldPreschoolLogo,
     },
     {
-      name: 'Sunoya School',
-      fullName: 'Sunoya School',
+      name: 'SUNOIA GLOBAL SCHOOL',
+      fullName: 'SUNOIA GLOBAL SCHOOL',
       desc: 'K-12 Foundation & Master Operations',
       color: 'indigo',
       logoSrc: utopiaGlobalSchoolLogo,
     },
     {
-      name: 'Suryadhi Learning Pvt. Ltd.',
-      fullName: 'Suryadhi Learning Pvt. Ltd. (Mother Company & Publications)',
+      name: 'SURYADHI TRINITY ECOSYSTEM',
+      fullName: 'SURYADHI TRINITY ECOSYSTEM',
       desc: 'Mother Company, Publications & Master Operations',
       color: 'amber',
       logoSrc: suryadhiLearningLogo,
@@ -140,30 +140,34 @@ export const BRAND = {
   verticals: [
     {
       id: 'UNIX',
-      name: 'Sunoya Kids',
-      short: 'Sunoya Kids',
+      code: 'SNK',
+      name: 'SUNOIAKIDS PRE-SCHOOL',
+      short: 'SNK',
       type: 'Franchise Pre-School',
       logoSrc: unixGlobalPreschoolLogo,
     },
     {
       id: 'UTOPIA_WORLD',
-      name: 'Sunoya Preschool / Sunoya World School',
-      short: 'Sunoya World',
+      code: 'SWS',
+      name: 'SUNOIA WORLD PRE-SCHOOL',
+      short: 'SWS',
       type: 'Premium Pre-School Chain',
       logoSrc: utopiaWorldPreschoolLogo,
     },
     {
       id: 'UTOPIA_GLOBAL',
-      name: 'Sunoya School',
-      short: 'Sunoya School',
+      code: 'SGS',
+      name: 'SUNOIA GLOBAL SCHOOL',
+      short: 'SGS',
       type: 'K-12 School Chain',
       logoSrc: utopiaGlobalSchoolLogo,
     },
     {
       id: 'SEMS',
-      name: 'Suryadhi Learning Pvt. Ltd.',
-      short: 'Suryadhi Learning',
-      type: 'Mother Company & Publications',
+      code: 'STE',
+      name: 'SURYADHI TRINITY ECOSYSTEM',
+      short: 'STE',
+      type: 'Mother Company & Ecosystem',
       logoSrc: suryadhiLearningLogo,
     },
   ],
