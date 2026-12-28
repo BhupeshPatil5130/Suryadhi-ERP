@@ -1,3 +1,5 @@
+import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
+
 /**
  * Escapes a string for safe interpolation into HTML.
  * Prevents XSS when building HTML strings from user-controlled data.
@@ -172,14 +174,19 @@ export function printReport(data: any[], title = 'Report') {
   const safeTitle = escapeHtml(title);
   let html = `<!DOCTYPE html><html><head><title>${safeTitle}</title><style>
     body { font-family: system-ui, -apple-system, sans-serif; padding: 20px; color: #111; }
-    h2 { margin-bottom: 4px; color: #1e3a8a; }
-    p { margin-top: 0; color: #666; font-size: 12px; }
+    .pdf-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 14px; }
+    .pdf-brand { display: flex; align-items: center; gap: 12px; }
+    .pdf-brand img { height: 46px; width: auto; object-fit: contain; }
+    .pdf-company { font-size: 13px; font-weight: 700; color: #0f172a; }
+    .pdf-addr { font-size: 10px; color: #475569; margin-top: 2px; }
+    h2 { margin: 0 0 4px 0; color: #1e3a8a; font-size: 16px; }
+    p { margin-top: 0; color: #666; font-size: 11px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
     th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
     th { background: #f8fafc; font-weight: 600; text-transform: uppercase; font-size: 10px; }
     tr:nth-child(even) { background: #fbfbfb; }
     @media print { body { padding: 0; } }
-  </style></head><body><h2>${safeTitle}</h2><p>Report Generated: ${escapeHtml(new Date().toLocaleString())}</p><table><thead><tr>`;
+  </style></head><body><div class="pdf-header"><div class="pdf-brand"><img src="${suryadhiLogo}" alt="Suryadhi Learning" /><div><div class="pdf-company">Suryadhi Learning Private Limited</div><div class="pdf-addr">51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra - 424002 | Mob: 7507791135</div></div></div><div style="text-align:right;"><h2>${safeTitle}</h2><p>Generated: ${escapeHtml(new Date().toLocaleString())}</p></div></div><table><thead><tr>`;
 
   headers.forEach((h) => { html += `<th>${escapeHtml(h)}</th>`; });
   html += `</tr></thead><tbody>`;

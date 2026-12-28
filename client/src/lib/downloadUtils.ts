@@ -6,6 +6,7 @@
 
 import api from '@/api/client';
 import { sanitizeCsvCell } from '@/lib/export';
+import suryadhiLogo from '@/assets/logos/suryadhi-learning.png';
 
 // ─── API-based Download (Primary) ──────────────────────────────────────────
 
@@ -139,8 +140,10 @@ export function downloadAsPDF(options: {
 <body>
   <div class="header">
     <div class="brand">
-      <div class="brand-name">Suryadhi Learning Pvt. Ltd.</div>
-      <div class="brand-sub">SEMS — Suryadhi Education Management System</div>
+      <img src="${suryadhiLogo}" alt="Suryadhi Learning Pvt. Ltd." style="height:46px;width:auto;object-fit:contain;margin-bottom:6px;align-self:flex-start;" />
+      <div class="brand-name" style="font-size:16px;">Suryadhi Learning Private Limited</div>
+      <div class="brand-sub">51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra - 424002</div>
+      <div class="brand-sub">Email: Info@suryadhi-learning.com | Mobile: 7507791135, 02562 275135</div>
     </div>
     <div class="meta">
       <div class="doc-title">${title}</div>

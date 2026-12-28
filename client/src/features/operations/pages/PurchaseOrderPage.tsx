@@ -1353,6 +1353,13 @@ export default function PurchaseOrderPage() {
             </DialogHeader>
 
             <div className="space-y-3 pt-3 text-xs">
+              <div className="flex items-center gap-3 pb-2 border-b border-slate-200">
+                <img src={BRAND.logoSrc} alt="Suryadhi Learning Pvt. Ltd." className="h-10 w-auto object-contain" />
+                <div>
+                  <div className="font-bold text-slate-900">Suryadhi Learning Private Limited</div>
+                  <div className="text-[10px] text-slate-500">51, Keshar Nagar, Nakane Road, Deopur, Dhule - 424002</div>
+                </div>
+              </div>
               <div className="bg-slate-50 p-3 rounded border border-slate-200 space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-slate-500">Associated PO:</span>

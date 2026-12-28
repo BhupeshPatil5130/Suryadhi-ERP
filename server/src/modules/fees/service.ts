@@ -1124,6 +1124,16 @@ export class FeeService {
     // Build Receipt PDF using pdfkit
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const PDFDocument = require('pdfkit');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require('fs');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require('path');
+    const logoCandidates = [
+      path.resolve(__dirname, '../../../assets/suryadhi-learning.png'),
+      path.resolve(process.cwd(), 'assets/suryadhi-learning.png'),
+    ];
+    const logoPath = logoCandidates.find((p: string) => fs.existsSync(p));
+
     const pdfBuffer: Buffer = await new Promise((resolve, reject) => {
       const doc = new PDFDocument({ size: 'A4', margin: 40 });
       const chunks: Buffer[] = [];
@@ -1131,13 +1141,19 @@ export class FeeService {
       doc.on('end', () => resolve(Buffer.concat(chunks)));
       doc.on('error', reject);
 
-      doc.fontSize(15).font('Helvetica-Bold').fillColor('#1e3a8a').text('Suryadhi Learning Private Limited', { align: 'left' });
-      doc.fontSize(8.5).font('Helvetica').fillColor('#475569')
-        .text('51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra - 424002')
-        .text('Email: Info@suryadhi-learning.com  |  Mobile: 7507791135, 02562 275135');
-      doc.moveUp(2.2);
-      doc.fontSize(15).font('Helvetica-Bold').fillColor('#0f172a').text('FEE RECEIPT', { align: 'right' });
-      doc.moveDown(2);
+      let headerBottomY = 40;
+      if (logoPath) {
+        doc.image(logoPath, 40, 36, { fit: [130, 48] });
+        headerBottomY = 90;
+      }
+
+      const textX = logoPath ? 182 : 40;
+      doc.fontSize(14).font('Helvetica-Bold').fillColor('#1e3a8a').text('Suryadhi Learning Private Limited', textX, 38);
+      doc.fontSize(8.2).font('Helvetica').fillColor('#475569')
+        .text('51, Keshar Nagar, Nakane Road, Deopur, Dhule, Maharashtra - 424002', textX, 55)
+        .text('Email: Info@suryadhi-learning.com  |  Mobile: 7507791135, 02562 275135', textX, 67);
+      doc.fontSize(14).font('Helvetica-Bold').fillColor('#0f172a').text('FEE RECEIPT', 40, 42, { align: 'right' });
+      doc.y = Math.max(headerBottomY, doc.y + 10);
 
       doc.moveTo(40, doc.y).lineTo(555, doc.y).strokeColor('#cbd5e1').stroke();
       doc.moveDown(0.8);
