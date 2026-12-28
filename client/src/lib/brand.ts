@@ -11,6 +11,7 @@
 // Main Brand Logo — Suryadhi Learning Private Limited
 import suryadhiMainLogo from '@/assets/logos/suryadhi-main.png';
 import suryadhiLearningLogo from '@/assets/logos/suryadhi-learning.png';
+import suryadhiLearningDarkLogo from '@/assets/logos/suryadhi-learning-dark.png';
 // Sub-Brand 1 — Sunoya Kids (SUNOIAKIDS PRE-SCHOOL logo)
 import unixGlobalPreschoolLogo from '@/assets/logos/unix-global-preschool.jpg';
 // Sub-Brand 2 — SUNOIA WORLD PRE-SCHOOL
@@ -181,6 +182,7 @@ export const BRAND = {
       short: 'STE',
       type: 'Mother Company & Ecosystem',
       logoSrc: suryadhiLearningLogo,
+      logoDarkSrc: suryadhiLearningDarkLogo,
     },
   ],
 

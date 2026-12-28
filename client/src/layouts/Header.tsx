@@ -119,15 +119,17 @@ export default function Header() {
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* Brand Logo + System Title (dynamic per selected brand) */}
+        {/* Brand Logo + System Title (theme-aware per selected brand) */}
         <Link to="/dashboard" className="flex items-center gap-3 min-w-0">
           <div
-            className={`px-2.5 py-1 rounded-[5px] shadow-sm flex items-center justify-center border border-white/15 shrink-0 select-none ${
-              activeVertical.code === 'SWS' || activeVertical.code === 'STE' ? 'bg-white' : 'bg-black'
+            className={`px-2.5 py-1 rounded-[5px] shadow-sm flex items-center justify-center border shrink-0 select-none ${
+              activeVertical.code === 'SWS'
+                ? 'bg-white border-white/20'
+                : 'bg-[#111318] border-white/15'
             }`}
           >
             <img
-              src={activeVertical.logoSrc}
+              src={('logoDarkSrc' in activeVertical && activeVertical.logoDarkSrc) ? activeVertical.logoDarkSrc : activeVertical.logoSrc}
               alt={activeVertical.name}
               className="h-11 sm:h-12 w-auto max-w-[170px] object-contain"
             />
