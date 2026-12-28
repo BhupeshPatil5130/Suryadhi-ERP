@@ -209,8 +209,19 @@ export default function LogisticsDispatchPage() {
       {/* Mother Company Banner */}
       <div className="rounded-xl border border-border bg-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-12 w-24 rounded-lg bg-white border border-border p-1.5 flex items-center justify-center">
-            <img src={BRAND.logoSrc} alt={BRAND.companyName} className="max-h-full max-w-full object-contain" />
+          <div className="h-14 w-32 rounded-lg bg-white border border-border p-1.5 flex items-center justify-center shrink-0">
+            <img
+              src={BRAND.logoSrc}
+              alt={BRAND.companyName}
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallback) {
+                  img.dataset.fallback = '1';
+                  img.src = '/logos/suryadhi-learning.png';
+                }
+              }}
+              className="max-h-full max-w-full object-contain"
+            />
           </div>
           <div>
             <h3 className="text-sm font-bold text-foreground">{BRAND.companyName} — Central Dispatch Hub</h3>

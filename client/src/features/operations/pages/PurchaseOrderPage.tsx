@@ -77,7 +77,7 @@ const PROGRAM_OPTIONS = [
 
 const DEFAULT_LINE_ITEMS: Record<string, OrderLineItem[]> = {
   'Welcome Kit': [
-    { id: '1', itemName: 'Sunoya Kids Welcome Kit Box (Diary, ID Card, Badges, Folder)', category: 'Welcome Kit', gender: 'Unisex', sizeNumber: 'Standard', qty: 25, unitPrice: 1650, total: 41250 },
+    { id: '1', itemName: 'SunoiaKids Welcome Kit Box (Diary, ID Card, Badges, Folder)', category: 'Welcome Kit', gender: 'Unisex', sizeNumber: 'Standard', qty: 25, unitPrice: 1650, total: 41250 },
   ],
   'Admission Form': [
     { id: '1', itemName: 'Official Student Enrollment & Admission Booklet (Pack of 50)', category: 'Admission Form', gender: 'Unisex', sizeNumber: 'Pack-50', qty: 2, unitPrice: 1500, total: 3000 },
@@ -1156,7 +1156,7 @@ export default function PurchaseOrderPage() {
             <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
               <div className="md:col-span-3">
                 <label className="block font-semibold text-slate-700 mb-1">
-                  Destination Delivery Address (Ordered Under Sunoya Kids)
+                  Destination Delivery Address (Ordered Under SunoiaKids)
                 </label>
                 <Input
                   value={franchiseAddress}

@@ -12,7 +12,7 @@
 import suryadhiMainLogo from '@/assets/logos/suryadhi-main.png';
 import suryadhiLearningLogo from '@/assets/logos/suryadhi-learning.png';
 import suryadhiLearningDarkLogo from '@/assets/logos/suryadhi-learning-dark.png';
-// Sub-Brand 1 — Sunoya Kids (SUNOIAKIDS PRE-SCHOOL logo)
+// Sub-Brand 1 — SunoiaKids (SUNOIAKIDS PRE-SCHOOL logo)
 import unixGlobalPreschoolLogo from '@/assets/logos/unix-global-preschool.jpg';
 // Sub-Brand 2 — SUNOIA WORLD PRE-SCHOOL
 import utopiaWorldPreschoolLogo from '@/assets/logos/utopia-world-preschool.png';
