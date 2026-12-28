@@ -98,7 +98,7 @@ export default function Header() {
     : (user?.role?.replace(/_/g, ' ') || 'Admin');
 
   return (
-    <header className="h-14 shrink-0 border-b border-[#282c35] bg-[#1a1d24] text-white z-50 flex items-center justify-between px-3 md:px-4 gap-3 select-none shadow-md">
+    <header className="h-18 shrink-0 border-b border-[#282c35] bg-[#1a1d24] text-white z-50 flex items-center justify-between px-3 md:px-4 gap-3 select-none shadow-md">
       {/* Left: Sidebar Toggles + SUNOIAKIDS Logo Badge + System Title */}
       <div className="flex items-center gap-2.5 min-w-0">
         {/* Mobile Toggle */}
@@ -120,16 +120,16 @@ export default function Header() {
         </button>
 
         {/* Brand Logo + System Title (dynamic per selected brand) */}
-        <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+        <Link to="/dashboard" className="flex items-center gap-3 min-w-0">
           <div
-            className={`px-2 py-0.5 rounded-[4px] shadow-sm flex items-center justify-center border border-white/15 shrink-0 select-none ${
+            className={`px-2.5 py-1 rounded-[5px] shadow-sm flex items-center justify-center border border-white/15 shrink-0 select-none ${
               activeVertical.code === 'SWS' || activeVertical.code === 'STE' ? 'bg-white' : 'bg-black'
             }`}
           >
             <img
               src={activeVertical.logoSrc}
               alt={activeVertical.name}
-              className="h-8 w-auto object-contain"
+              className="h-11 sm:h-12 w-auto max-w-[170px] object-contain"
             />
           </div>
           <span className="text-[#eab308] font-bold text-xs sm:text-[13px] md:text-sm tracking-wide sm:tracking-wider uppercase truncate select-none drop-shadow-xs">
