@@ -191,23 +191,6 @@ export default function DashboardPage() {
         description={`${activeVertical.systemTitle} • Center: ${activeVertical.franchiseCenter}`}
       />
 
-      {/* Active Brand / System Identity Banner (text-only, isolated per selected brand) */}
-      <div className="rounded-xl border border-border bg-card px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px] font-bold tracking-wider">
-              {activeVertical.code}
-            </Badge>
-            <h2 className="text-base font-bold text-foreground">{activeVertical.systemTitle}</h2>
-          </div>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Brand: <span className="font-medium text-foreground">{activeVertical.name}</span> • Franchise Center: <span className="font-medium text-foreground">{activeVertical.franchiseCenter}</span> • {activeVertical.type}
-          </p>
-        </div>
-        <Badge className="bg-primary/10 text-primary border border-primary/20 text-[11px] font-semibold">
-          Active System: {activeVertical.code}
-        </Badge>
-      </div>
 
       {/* Enrollment KPIs */}
       <section>

@@ -119,11 +119,19 @@ export default function Header() {
           <Menu className="h-5 w-5" />
         </button>
 
-        {/* Brand System Title (Text-only, per selected brand) */}
-        <Link to="/dashboard" className="flex items-center gap-2 min-w-0">
-          <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-[#eab308] text-[11px] font-extrabold tracking-wider shrink-0">
-            {activeVertical.code}
-          </span>
+        {/* Brand Logo + System Title (dynamic per selected brand) */}
+        <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
+          <div
+            className={`px-2 py-0.5 rounded-[4px] shadow-sm flex items-center justify-center border border-white/15 shrink-0 select-none ${
+              activeVertical.code === 'SWS' || activeVertical.code === 'STE' ? 'bg-white' : 'bg-black'
+            }`}
+          >
+            <img
+              src={activeVertical.logoSrc}
+              alt={activeVertical.name}
+              className="h-8 w-auto object-contain"
+            />
+          </div>
           <span className="text-[#eab308] font-bold text-xs sm:text-[13px] md:text-sm tracking-wide sm:tracking-wider uppercase truncate select-none drop-shadow-xs">
             {activeVertical.systemTitle}
           </span>
