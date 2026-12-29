@@ -70,11 +70,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
     try {
       const { data } = await authApi.login(username, password);
       if (data.success) {
-        localStorage.setItem('accessToken', data.data.accessToken);
-        if (data.data.refreshToken) {
-          localStorage.setItem('refreshToken', data.data.refreshToken);
-        }
-        if (data.data.csrfToken) {
+        // Ensure no legacy JWTs remain in localStorage (HTTP-only cookies carry auth tokens)
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        if (data.data?.csrfToken) {
           localStorage.setItem('csrfToken', data.data.csrfToken);
         }
         set({ user: data.data.user, isAuthenticated: true, isLoading: false });
@@ -98,11 +97,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
     try {
       const { data } = await authApi.signup(signupData);
       if (data.success) {
-        localStorage.setItem('accessToken', data.data.accessToken);
-        if (data.data.refreshToken) {
-          localStorage.setItem('refreshToken', data.data.refreshToken);
-        }
-        if (data.data.csrfToken) {
+        // Ensure no legacy JWTs remain in localStorage (HTTP-only cookies carry auth tokens)
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        if (data.data?.csrfToken) {
           localStorage.setItem('csrfToken', data.data.csrfToken);
         }
         set({ user: data.data.user, isAuthenticated: true, isLoading: false });
@@ -135,49 +133,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
   },
 
   checkAuth: async () => {
-    let token = localStorage.getItem('accessToken');
-    const refreshToken = localStorage.getItem('refreshToken');
-
-    // Proactively clear expired accessToken so we refresh before hitting /auth/me (avoids noisy 401)
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1] || ''));
-        if (payload?.exp && payload.exp * 1000 <= Date.now()) {
-          token = null;
-          localStorage.removeItem('accessToken');
-        }
-      } catch {
-        // Malformed token: let /auth/me or refresh handle it
-      }
-    }
-
-    // If no access token (or expired) and refresh token exists, attempt refresh first
-    if (!token && refreshToken) {
-      try {
-        const { data } = await authApi.refresh();
-        if (data.success && data.data.accessToken) {
-          token = data.data.accessToken;
-          localStorage.setItem('accessToken', data.data.accessToken);
-          if (data.data.refreshToken) {
-            localStorage.setItem('refreshToken', data.data.refreshToken);
-          }
-          if (data.data.csrfToken) {
-            localStorage.setItem('csrfToken', data.data.csrfToken);
-          }
-        }
-      } catch (err) {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('csrfToken');
-        set({ user: null, isAuthenticated: false, isLoading: false });
-        return;
-      }
-    }
-
-    if (!token) {
-      set({ user: null, isAuthenticated: false, isLoading: false });
-      return;
-    }
+    // Clean up any legacy JWT tokens from localStorage; HTTP-only cookies are used
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
 
     try {
       const { data } = await authApi.me();
@@ -186,12 +144,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
         return;
       }
     } catch {
-      // apiClient response interceptor already attempted token refresh on 401
+      // apiClient response interceptor already attempted cookie refresh on 401
     }
 
-    // If both access token & refresh token checks failed, clear state
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('csrfToken');
     set({ user: null, isAuthenticated: false, isLoading: false });
   },
 

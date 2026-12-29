@@ -174,21 +174,30 @@ export async function initDatabase(): Promise<void> {
           });
         }
 
-        // 4. Create default Super Admin user
-        const passwordHash = await bcrypt.hash('Admin@123', 12);
-        await prisma.user.create({
-          data: {
-            username: 'admin',
-            email: 'admin@sems.suryadhi.in',
-            passwordHash,
-            firstName: 'System',
-            lastName: 'Admin',
-            role: 'SUPER_ADMIN',
-            schoolId: school.id,
-          },
-        });
+        // 4. Provision initial Super Admin only if secure environment credentials are provided
+        const initPassword = process.env.INITIAL_ADMIN_PASSWORD || process.env.SEED_ADMIN_PASSWORD;
+        const initUsername = process.env.INITIAL_ADMIN_USERNAME || 'admin';
+        const initEmail = process.env.INITIAL_ADMIN_EMAIL || 'admin@sems.suryadhi.in';
 
-        logger.info('🎉 Bootstrap seeding complete! Default credentials: admin / Admin@123');
+        if (initPassword && initPassword.length >= 10) {
+          const passwordHash = await bcrypt.hash(initPassword, 12);
+          await prisma.user.create({
+            data: {
+              username: initUsername,
+              email: initEmail,
+              passwordHash,
+              firstName: 'System',
+              lastName: 'Admin',
+              role: 'SUPER_ADMIN',
+              schoolId: school.id,
+            },
+          });
+          logger.info(`🎉 Bootstrap seeding complete. Initial SUPER_ADMIN provisioned (${initUsername}).`);
+        } else {
+          logger.warn(
+            '⚠️ Skipping initial SUPER_ADMIN bootstrap: set INITIAL_ADMIN_PASSWORD (min 10 chars) in environment variables to provision the first admin.'
+          );
+        }
       }
     } catch (tableErr: any) {
       logger.warn(

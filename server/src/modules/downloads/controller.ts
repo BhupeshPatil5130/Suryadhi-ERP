@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { downloadService } from './service';
+import prisma from '../../config/database';
+import { getEffectiveSchoolId } from '../../utils/helpers';
 
 function sanitizeCell(val: any): string {
   if (val === null || val === undefined) return '';
@@ -170,10 +172,45 @@ export class DownloadsController {
   async soaLedger(req: Request, res: Response, next: NextFunction) {
     try {
       const { admissionId } = req.params;
-      const rows = await downloadService.soaLedger(admissionId as string);
+      const trustedSchoolId = getEffectiveSchoolId(req) || req.user?.schoolId;
+      const isSuperAdmin = req.user?.role === 'SUPER_ADMIN';
+
+      let targetSchoolId = trustedSchoolId;
+      if (!isSuperAdmin) {
+        if (!trustedSchoolId) {
+          res.status(403).json({ success: false, error: 'Access denied: School context required' });
+          return;
+        }
+        // Check if param is the user's own schoolId or an admission belonging to their school
+        if (admissionId !== trustedSchoolId) {
+          const admission = await prisma.admission.findFirst({
+            where: { id: admissionId as string, schoolId: trustedSchoolId, deletedAt: null },
+            select: { schoolId: true },
+          });
+          if (!admission) {
+            res.status(403).json({ success: false, error: 'Access denied: Cannot access another school ledger' });
+            return;
+          }
+          targetSchoolId = admission.schoolId;
+        }
+      } else if (admissionId) {
+        // SUPER_ADMIN may pass a schoolId or an admissionId
+        const admission = await prisma.admission.findFirst({
+          where: { id: admissionId as string, deletedAt: null },
+          select: { schoolId: true },
+        });
+        targetSchoolId = admission?.schoolId || (admissionId as string);
+      }
+
+      if (!targetSchoolId) {
+        res.status(400).json({ success: false, error: 'School context is required' });
+        return;
+      }
+
+      const rows = await downloadService.soaLedger(targetSchoolId);
       const fmt = (req.query.format as string) || 'csv';
-      if (fmt === 'json') return sendJSON(res, rows, `soa-${admissionId}`);
-      return sendCSV(res, rows, `soa-ledger-${admissionId}-${Date.now()}`);
+      if (fmt === 'json') return sendJSON(res, rows, `soa-${targetSchoolId}`);
+      return sendCSV(res, rows, `soa-ledger-${targetSchoolId}-${Date.now()}`);
     } catch (err) { next(err); }
   }
 

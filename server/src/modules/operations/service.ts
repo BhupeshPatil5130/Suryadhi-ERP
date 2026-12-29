@@ -233,6 +233,11 @@ export class OperationsService {
   }
 
   async updatePurchaseOrderStatus(id: string, schoolId: string, data: UpdatePurchaseOrderStatusInput) {
+    const existing = await prisma.purchaseOrder.findFirst({ where: { id, schoolId } });
+    if (!existing) {
+      throw new Error('Purchase order not found or access denied for this school');
+    }
+
     let statusEnum: OrderStatus = OrderStatus.SUBMITTED;
     const s = data.status.toUpperCase();
     if (s === 'DRAFT') statusEnum = OrderStatus.DRAFT;

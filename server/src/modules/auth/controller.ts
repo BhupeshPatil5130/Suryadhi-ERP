@@ -38,8 +38,6 @@ export class AuthController {
         success: true,
         data: {
           user: result.user,
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
           csrfToken,
         },
       });
@@ -74,8 +72,6 @@ export class AuthController {
         success: true,
         data: {
           user: result.user,
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken,
           csrfToken,
         },
       });
@@ -110,7 +106,7 @@ export class AuthController {
 
       res.json({
         success: true,
-        data: { accessToken: result.accessToken, refreshToken: result.refreshToken, csrfToken },
+        data: { csrfToken },
       });
     } catch (error) {
       next(error);
@@ -163,10 +159,16 @@ export class AuthController {
 
   async createUser(req: Request, res: Response, next: NextFunction) {
     try {
-      // Allow SUPER_ADMIN to assign any school or null, and SCHOOL_ADMIN to use their schoolId or payload schoolId
-      const schoolId = req.user!.role === 'SUPER_ADMIN'
+      const isSuperAdmin = req.user!.role === 'SUPER_ADMIN';
+      if (!isSuperAdmin && req.body.role === 'SUPER_ADMIN') {
+        res.status(403).json({ success: false, error: 'Forbidden: Only SUPER_ADMIN can create SUPER_ADMIN accounts' });
+        return;
+      }
+
+      // SUPER_ADMIN may assign any school; SCHOOL_ADMIN is strictly locked to their own schoolId
+      const schoolId = isSuperAdmin
         ? (req.body.schoolId || null)
-        : (req.user!.schoolId || req.body.schoolId || null);
+        : (req.user!.schoolId || null);
 
       const user = await authService.createUser({
         ...req.body,
@@ -180,11 +182,19 @@ export class AuthController {
 
   async updateUser(req: Request, res: Response, next: NextFunction) {
     try {
-      // SCHOOL_ADMIN can only edit users inside their own school
-      if (req.user!.role !== 'SUPER_ADMIN') {
+      const isSuperAdmin = req.user!.role === 'SUPER_ADMIN';
+      if (!isSuperAdmin) {
+        if (req.body.role === 'SUPER_ADMIN') {
+          res.status(403).json({ success: false, error: 'Forbidden: Only SUPER_ADMIN can assign SUPER_ADMIN role' });
+          return;
+        }
         const existingUser = await authService.getProfile(req.params.id as string);
+        if (existingUser.role === 'SUPER_ADMIN') {
+          res.status(403).json({ success: false, error: 'Forbidden: Cannot modify a SUPER_ADMIN account' });
+          return;
+        }
         if (existingUser.school?.id !== req.user!.schoolId) {
-          res.status(403).json({ error: 'Access denied: User is not in your school' });
+          res.status(403).json({ success: false, error: 'Access denied: User is not in your school' });
           return;
         }
         // Force the same schoolId
@@ -199,11 +209,14 @@ export class AuthController {
 
   async deleteUser(req: Request, res: Response, next: NextFunction) {
     try {
-      // SCHOOL_ADMIN can only delete users inside their own school
       if (req.user!.role !== 'SUPER_ADMIN') {
         const existingUser = await authService.getProfile(req.params.id as string);
+        if (existingUser.role === 'SUPER_ADMIN') {
+          res.status(403).json({ success: false, error: 'Forbidden: Cannot delete a SUPER_ADMIN account' });
+          return;
+        }
         if (existingUser.school?.id !== req.user!.schoolId) {
-          res.status(403).json({ error: 'Access denied: User is not in your school' });
+          res.status(403).json({ success: false, error: 'Access denied: User is not in your school' });
           return;
         }
       }

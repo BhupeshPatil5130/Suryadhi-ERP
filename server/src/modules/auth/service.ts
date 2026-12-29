@@ -91,10 +91,9 @@ export class AuthService {
     }
 
     const passwordHash = await bcrypt.hash(input.password, 12);
-    
-    // We optionally assign them to the first school as a default (if one exists)
-    const school = await prisma.school.findFirst();
 
+    // Public self-registration must NEVER grant privileged admin roles or auto-assign a school.
+    // Privileged accounts (SCHOOL_ADMIN, TEACHER, ACCOUNTANT, SUPER_ADMIN) are provisioned by authorized admins only.
     const user = await prisma.user.create({
       data: {
         username: input.username,
@@ -102,8 +101,8 @@ export class AuthService {
         passwordHash,
         firstName: input.firstName,
         lastName: input.lastName,
-        role: 'SCHOOL_ADMIN',
-        schoolId: school ? school.id : null,
+        role: 'PARENT',
+        schoolId: null,
       },
       include: {
         school: {

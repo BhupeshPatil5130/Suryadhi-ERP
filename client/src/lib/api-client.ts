@@ -23,13 +23,8 @@ function getCookie(name: string): string | null {
   return match ? decodeURIComponent(match[3]) : null;
 }
 
-// ─── Request Interceptor: Attach JWT & CSRF ────────────────
+// ─── Request Interceptor: Attach CSRF & Context Headers (HTTP-only cookies carry JWT) ──
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-
   const csrfToken = localStorage.getItem('csrfToken') || getCookie('csrfToken') || getCookie('XSRF-TOKEN');
   if (csrfToken) {
     config.headers['x-csrf-token'] = csrfToken;
@@ -80,42 +75,35 @@ apiClient.interceptors.response.use(
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then((token) => {
-          originalRequest.headers.Authorization = `Bearer ${token}`;
-          return apiClient(originalRequest);
-        });
+        }).then(() => apiClient(originalRequest));
       }
 
       originalRequest._retry = true;
       isRefreshing = true;
 
       try {
-        const storedRefreshToken = localStorage.getItem('refreshToken');
         const { data } = await axios.post(
-          `${API_BASE_URL}/auth/refresh`, 
-          { refreshToken: storedRefreshToken || undefined }, 
+          `${API_BASE_URL}/auth/refresh`,
+          {},
           { withCredentials: true }
         );
 
-        if (data.success && data.data.accessToken) {
-          const newToken = data.data.accessToken;
-          localStorage.setItem('accessToken', newToken);
-          if (data.data.refreshToken) {
-            localStorage.setItem('refreshToken', data.data.refreshToken);
+        if (data.success) {
+          if (data.data?.csrfToken) {
+            localStorage.setItem('csrfToken', data.data.csrfToken);
           }
-          originalRequest.headers = originalRequest.headers || {};
-          originalRequest.headers.Authorization = `Bearer ${newToken}`;
-          processQueue(null, newToken);
+          processQueue(null, 'cookie');
           return apiClient(originalRequest);
         }
       } catch (refreshError) {
         processQueue(refreshError, null);
         localStorage.removeItem('accessToken');
         localStorage.removeItem('refreshToken');
+        localStorage.removeItem('csrfToken');
         if (!window.location.pathname.includes('/login')) {
           window.location.href = '/login';
         }
-        return Promise.reject(refreshError);  
+        return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;
       }

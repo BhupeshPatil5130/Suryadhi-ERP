@@ -137,35 +137,33 @@ router.post('/request', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Re
       return;
     }
 
-    const transfer = await prisma.$transaction(async (tx: any) => {
-      const t = await tx.transferOutRequest.create({
-        data: {
-          admissionId,
-          fromSchoolName: admission.school?.name || 'Current School',
-          toSchoolName,
-          reason: reason || null,
-          transferDate: transferDate ? new Date(transferDate) : new Date(),
-          status: 'REQUESTED',
-        },
-      });
-
-      await tx.admission.update({
-        where: { id: admissionId },
-        data: { status: 'TRANSFERRED_OUT' },
-      });
-
-      return t;
+    // Create transfer request in PENDING state without prematurely marking the student as transferred
+    const transfer = await prisma.transferOutRequest.create({
+      data: {
+        admissionId,
+        fromSchoolName: admission.school?.name || 'Current School',
+        toSchoolName,
+        reason: reason || null,
+        transferDate: transferDate ? new Date(transferDate) : new Date(),
+        status: 'PENDING',
+      },
     });
 
     res.json({ success: true, data: transfer });
   } catch (error) { next(error); }
 });
 
-// PUT /api/transfers/:id/status - Update transfer status (with school ownership check)
+// PUT /api/transfers/:id/status - Approve/Reject/Update transfer status (with school ownership check)
 router.put('/:id/status', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const id = req.params.id as string;
-    const { status } = req.body;
+    const status = String(req.body.status || '').toUpperCase();
+    const allowedStatuses = ['PENDING', 'REQUESTED', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED'];
+    if (!allowedStatuses.includes(status)) {
+      res.status(400).json({ success: false, error: `Invalid transfer status. Allowed: ${allowedStatuses.join(', ')}` });
+      return;
+    }
+
     const schoolId = req.user!.schoolId;
 
     const existing = await prisma.transferOutRequest.findFirst({
@@ -180,9 +178,25 @@ router.put('/:id/status', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: 
       return;
     }
 
-    const transfer = await prisma.transferOutRequest.update({
-      where: { id },
-      data: { status },
+    const transfer = await prisma.$transaction(async (tx: any) => {
+      const updated = await tx.transferOutRequest.update({
+        where: { id },
+        data: { status },
+      });
+
+      if (status === 'APPROVED' || status === 'COMPLETED') {
+        await tx.admission.update({
+          where: { id: existing.admissionId },
+          data: { status: 'TRANSFERRED_OUT' },
+        });
+      } else if (status === 'REJECTED' || status === 'CANCELLED' || status === 'PENDING' || status === 'REQUESTED') {
+        await tx.admission.update({
+          where: { id: existing.admissionId },
+          data: { status: 'ACTIVE' },
+        });
+      }
+
+      return updated;
     });
 
     res.json({ success: true, data: transfer });

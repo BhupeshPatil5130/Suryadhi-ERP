@@ -55,22 +55,24 @@ const envSchema = z.object({
   SEED_ADMIN_PASSWORD: z.string().optional(),
 });
 
-const fallbackJwtSecret = 'sems-erp-prod-jwt-secret-key-32chars-min!';
-const fallbackRefreshSecret = 'sems-erp-prod-refresh-secret-key-32chars!';
-
-if (isProduction && (!process.env.JWT_SECRET || !process.env.JWT_REFRESH_SECRET)) {
-  console.warn('⚠️ [Config] WARNING: JWT_SECRET or JWT_REFRESH_SECRET was not provided in Render environment. Using safe fallback secret. Please configure custom secrets in Render Environment settings.');
+if (isProduction) {
+  const jwtSecret = process.env.JWT_SECRET;
+  const refreshSecret = process.env.JWT_REFRESH_SECRET;
+  if (!jwtSecret || jwtSecret.length < 32 || !refreshSecret || refreshSecret.length < 32) {
+    console.error('❌ FATAL: In production, JWT_SECRET and JWT_REFRESH_SECRET must be set and at least 32 characters long.');
+    process.exit(1);
+  }
 }
 
-// Provide safe local defaults for development & Render deployment
+// Provide local defaults ONLY for non-production (development/test) environments
 const rawEnv = {
   PORT: process.env.PORT || '4000',
   NODE_ENV: process.env.NODE_ENV || 'development',
   CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173',
   DATABASE_URL: process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/sems_db?schema=public',
   DIRECT_URL: process.env.DIRECT_URL || process.env.DATABASE_URL,
-  JWT_SECRET: process.env.JWT_SECRET || (isProduction ? fallbackJwtSecret : 'dev-local-jwt-secret-key-32chars-min!'),
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (isProduction ? fallbackRefreshSecret : 'dev-local-refresh-secret-key-32chars!'),
+  JWT_SECRET: isProduction ? process.env.JWT_SECRET : (process.env.JWT_SECRET || 'dev-local-jwt-secret-key-32chars-min!'),
+  JWT_REFRESH_SECRET: isProduction ? process.env.JWT_REFRESH_SECRET : (process.env.JWT_REFRESH_SECRET || 'dev-local-refresh-secret-key-32chars!'),
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '15m',
   JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
   REDIS_URL: process.env.REDIS_URL || 'redis://localhost:6379',

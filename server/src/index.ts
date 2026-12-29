@@ -41,25 +41,44 @@ import settingsRouter from './modules/settings/router';
 
 const app = express();
 
+// Trust the single reverse proxy hop (Render / load balancer) so req.ip reflects real client IP without trusting arbitrary X-Forwarded-For spoofing
+app.set('trust proxy', 1);
+
 // ─── Security Middleware ───────────────────────────────────
 app.use(helmet({
   contentSecurityPolicy: false, // Prevent CSP from breaking frontend assets/inline scripts
 }));
 
-const isOriginAllowed = (origin?: string): boolean => {
-  if (!origin) return true; // Allow curl, mobile, server-to-server, Render health checks
-  const configuredOrigins = Array.isArray(config.cors.origin)
+const APPROVED_PROD_ORIGINS = [
+  'https://suryadhi-erp-etul.vercel.app',
+  'https://suryadhi-erp.vercel.app',
+];
+const DEV_ORIGINS = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'http://127.0.0.1:5173',
+];
+
+const buildAllowedOrigins = (): Set<string> => {
+  const configured = Array.isArray(config.cors.origin)
     ? config.cors.origin
     : [config.cors.origin];
+  const set = new Set<string>(
+    configured
+      .map((o) => String(o).trim())
+      .filter((o) => Boolean(o) && o !== '*')
+  );
+  APPROVED_PROD_ORIGINS.forEach((o) => set.add(o));
+  if (config.nodeEnv !== 'production') {
+    DEV_ORIGINS.forEach((o) => set.add(o));
+  }
+  return set;
+};
 
-  if (configuredOrigins.includes('*') || configuredOrigins.includes(origin)) {
-    return true;
-  }
-  // Automatically allow all *.onrender.com subdomains, localhost, and 127.0.0.1
-  if (origin.endsWith('.onrender.com') || origin.includes('localhost') || origin.includes('127.0.0.1')) {
-    return true;
-  }
-  return false;
+const isOriginAllowed = (origin?: string): boolean => {
+  if (!origin) return true; // Allow curl, mobile, server-to-server, Render health checks
+  const allowedOrigins = buildAllowedOrigins();
+  return allowedOrigins.has(origin);
 };
 
 app.use(cors({

@@ -1,18 +1,23 @@
 import { Router } from 'express';
 import prisma from '../../config/database';
-import { authenticate, authorize, optionalAuth } from '../../middleware';
+import { authenticate, authorize } from '../../middleware';
+import { getEffectiveSchoolId } from '../../utils/helpers';
 
 const router = Router();
 
 // All lookup routes require authentication
-// Lookup routes allow optional auth for public lookup views
-// router.use(authenticate);
+router.use(authenticate);
 
 // GET /api/lookups/schools
-router.get('/schools', async (_req, res, next) => {
+router.get('/schools', async (req, res, next) => {
   try {
+    const isSuperAdmin = req.user?.role === 'SUPER_ADMIN';
+    const schoolId = getEffectiveSchoolId(req);
     const schools = await prisma.school.findMany({
-      where: { deletedAt: null },
+      where: {
+        deletedAt: null,
+        ...(!isSuperAdmin && schoolId ? { id: schoolId } : {}),
+      },
       select: { id: true, name: true, code: true },
       orderBy: { name: 'asc' },
     });
@@ -164,12 +169,10 @@ router.get('/media-sources', async (_req, res, next) => {
 });
 
 // GET /api/lookups/batches
-router.get('/batches', optionalAuth, async (req, res, next) => {
+router.get('/batches', async (req, res, next) => {
   try {
-    const { programId, schoolId } = req.query;
-    
-    // Find matching school or default school
-    const effectiveSchoolId = (schoolId as string) || req.user?.schoolId || (await prisma.school.findFirst({ select: { id: true } }))?.id;
+    const { programId } = req.query;
+    const effectiveSchoolId = getEffectiveSchoolId(req) || req.user?.schoolId;
 
     if (programId && effectiveSchoolId) {
       // Ensure Morning Shift and Late Morning Shift exist for this program
@@ -206,7 +209,7 @@ router.get('/batches', optionalAuth, async (req, res, next) => {
     const batches = await prisma.batch.findMany({
       where: {
         ...(programId && { programId: programId as string }),
-        ...(schoolId && { schoolId: schoolId as string }),
+        ...(effectiveSchoolId && { schoolId: effectiveSchoolId }),
       },
       select: { id: true, timeSlot: true, capacity: true, program: { select: { name: true } } },
     });
@@ -241,9 +244,9 @@ router.get('/batches', optionalAuth, async (req, res, next) => {
 
 router.get('/discount-types', async (req, res, next) => {
   try {
-    const { schoolId } = req.query;
+    const effectiveSchoolId = getEffectiveSchoolId(req) || req.user?.schoolId;
     const discounts = await prisma.discountType.findMany({
-      where: schoolId ? { schoolId: schoolId as string } : {},
+      where: effectiveSchoolId ? { schoolId: effectiveSchoolId } : {},
       select: { id: true, name: true, percentage: true, flatAmount: true },
     });
     res.json({ success: true, data: discounts });

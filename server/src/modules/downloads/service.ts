@@ -439,9 +439,9 @@ export class DownloadService {
 
   // ─── SOA Ledger (per admission) ────────────────────────────────
 
-  async soaLedger(admissionId: string, filters?: any) {
+  async soaLedger(schoolId: string, filters?: any) {
     const rows = await prisma.sOAEntry.findMany({
-      where: { schoolId: admissionId },
+      where: { schoolId },
       take: getDownloadLimit(filters),
       orderBy: { createdAt: 'asc' },
     });

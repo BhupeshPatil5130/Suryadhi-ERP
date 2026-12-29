@@ -14,8 +14,8 @@ router.get('/purchase-orders', (req, res) => operationsController.getPurchaseOrd
 router.get('/purchase-orders/:id', (req, res) => operationsController.getPurchaseOrderById(req, res));
 router.post('/purchase-orders', (req, res) => operationsController.createPurchaseOrder(req, res));
 router.put('/purchase-orders/:id/status', (req, res) => operationsController.updatePurchaseOrderStatus(req, res));
-router.put('/purchase-orders/:id/verify-payment', (req, res) => operationsController.verifyPurchaseOrderPayment(req, res));
-router.put('/purchase-orders/:id/dispatch', (req, res) => operationsController.dispatchPurchaseOrder(req, res));
+router.put('/purchase-orders/:id/verify-payment', authorize('SUPER_ADMIN'), (req, res) => operationsController.verifyPurchaseOrderPayment(req, res));
+router.put('/purchase-orders/:id/dispatch', authorize('SUPER_ADMIN'), (req, res) => operationsController.dispatchPurchaseOrder(req, res));
 router.delete('/purchase-orders/:id', (req, res) => operationsController.deletePurchaseOrder(req, res));
 
 // Shortage & Damage Reports
