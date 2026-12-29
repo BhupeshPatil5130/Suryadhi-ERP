@@ -137,7 +137,7 @@ router.post('/request', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Re
       return;
     }
 
-    // Create transfer request in PENDING state without prematurely marking the student as transferred
+    // Create transfer request in REQUESTED state without prematurely marking the student as transferred
     const transfer = await prisma.transferOutRequest.create({
       data: {
         admissionId,
@@ -145,7 +145,7 @@ router.post('/request', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: Re
         toSchoolName,
         reason: reason || null,
         transferDate: transferDate ? new Date(transferDate) : new Date(),
-        status: 'PENDING',
+        status: 'REQUESTED',
       },
     });
 
@@ -158,7 +158,7 @@ router.put('/:id/status', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: 
   try {
     const id = req.params.id as string;
     const status = String(req.body.status || '').toUpperCase();
-    const allowedStatuses = ['PENDING', 'REQUESTED', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED'];
+    const allowedStatuses = ['REQUESTED', 'APPROVED', 'REJECTED', 'COMPLETED'];
     if (!allowedStatuses.includes(status)) {
       res.status(400).json({ success: false, error: `Invalid transfer status. Allowed: ${allowedStatuses.join(', ')}` });
       return;
@@ -181,7 +181,7 @@ router.put('/:id/status', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: 
     const transfer = await prisma.$transaction(async (tx: any) => {
       const updated = await tx.transferOutRequest.update({
         where: { id },
-        data: { status },
+        data: { status: status as any },
       });
 
       if (status === 'APPROVED' || status === 'COMPLETED') {
@@ -189,7 +189,7 @@ router.put('/:id/status', authorize('SUPER_ADMIN', 'SCHOOL_ADMIN'), async (req: 
           where: { id: existing.admissionId },
           data: { status: 'TRANSFERRED_OUT' },
         });
-      } else if (status === 'REJECTED' || status === 'CANCELLED' || status === 'PENDING' || status === 'REQUESTED') {
+      } else if (status === 'REJECTED' || status === 'REQUESTED') {
         await tx.admission.update({
           where: { id: existing.admissionId },
           data: { status: 'ACTIVE' },
